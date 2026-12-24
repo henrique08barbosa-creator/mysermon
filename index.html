@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MySermon</title>
+<meta name="description" content="Prepare, organize e apresente suas pregações">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MySermon"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;0,9..40,800;1,9..40,400&display=swap"><style>
+:root{--bg:#000;--card:#1c1c1e;--card2:#2a2a2c;--tx:#fff;--mut:#9a9a9e;--y:#f2c037;--r:#e5252a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "DM Sans",system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,textarea{width:100%;background:var(--card);color:var(--tx);border:1px solid #333;border-radius:10px;padding:10px;font:inherit}
+textarea{resize:vertical;min-height:70px}label{display:block;font-size:12px;color:var(--mut);margin:12px 0 4px;text-transform:uppercase;letter-spacing:.06em}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+.btn{background:var(--y);color:#000;font-weight:700;border-radius:12px;padding:10px 16px}
+.btn.g{background:var(--card2);color:var(--tx)}.btn.d{background:#3a1416;color:#ff8a8a}.btn.s{padding:6px 10px;font-size:13px;border-radius:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+h1{font-size:24px;margin:8px 0}.item{background:var(--card);border-radius:14px;padding:14px;margin:10px 0}
+.item h3{margin:0 0 4px;font-size:17px}.mut{color:var(--mut);font-size:13px}.tag{background:var(--card2);border-radius:6px;padding:2px 8px;font-size:12px;color:var(--y)}
+.pt{background:var(--card);border:1px solid #2e2e30;border-radius:14px;padding:12px;margin:12px 0}
+#modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+#modal .box{background:var(--card);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:80vh;overflow:auto}
+/* modo pregação */
+#pv{position:fixed;inset:0;background:#000;z-index:20;display:none;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+#pv.crit::after{content:"";position:fixed;inset:0;pointer-events:none;border:6px solid var(--r);box-shadow:inset 0 0 40px 6px #e5252acc;animation:pulse 1.4s ease-in-out infinite;z-index:60}
+@keyframes pulse{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){#pv.crit::after{animation:none}}
+.hd{display:flex;gap:10px;padding:12px 16px;align-items:stretch}
+.clk{flex:1;background:var(--card);border-radius:16px;padding:8px 12px;text-align:center;min-width:0}
+.clk small{display:block;font-size:11px;letter-spacing:.08em;color:var(--mut);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clk b{font:700 24px ui-monospace,Menlo,monospace}
+.clk.y{background:var(--y);color:#000}.clk.y small{color:#000b}.clk.y.red{background:var(--r);color:#fff}.clk.y.red small{color:#fffd}
+.ib{width:48px;border-radius:14px;background:var(--card);font-size:20px}
+.nav{display:flex;gap:10px;align-items:center;padding:8px 16px;border-top:1px solid #222;font-size:13px;color:var(--mut);letter-spacing:.05em}
+.nx{flex:1;background:var(--card);border-radius:20px;padding:8px 14px;color:var(--tx);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.nx span{color:var(--mut)}
+#body{flex:1;overflow:auto;padding:10px 20px 110px;touch-action:pan-y}
+.st{color:var(--y);font-size:26px;font-weight:800;text-transform:uppercase;line-height:1.15;margin:8px 0 22px}
+.ptt{font-size:24px;font-weight:700;text-transform:uppercase;letter-spacing:-.02em;margin:0 0 18px;line-height:1.15}
+.dev{font-size:19px;line-height:1.75;margin:0 0 16px}
+ul.k{list-style:none;padding:0;margin:0 0 18px}ul.k li{font-size:18px;margin:12px 0;padding-left:20px;position:relative}ul.k li::before{content:"•";color:var(--y);position:absolute;left:2px}
+.q{border-left:4px solid var(--y);background:#f2c0370f;padding:12px 14px;font-style:italic;color:var(--y);margin:16px 0;border-radius:0 10px 10px 0}.q small{display:block;color:var(--mut);font-size:12px;margin-top:4px}
+.rm{background:var(--card);border-radius:14px;padding:14px;font-style:italic;color:#bbb;margin:16px 0}
+.rm::before{content:"Lembrete · ";font-style:normal;font-size:11px;text-transform:uppercase;color:var(--mut);letter-spacing:.06em}
+.fab{position:fixed;right:16px;width:50px;height:50px;border-radius:50%;background:var(--y);color:#000;font-size:22px;font-weight:700;z-index:30}
+.vs{position:fixed;left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom,0px));background:#141414;border:1px solid #3a3320;border-radius:16px;padding:10px 14px;z-index:25}
+.vs small{color:var(--y);font-size:11px;letter-spacing:.08em;font-weight:700}
+.vs .rf{display:inline-block;margin:4px 8px 0 0;font-weight:700;font-size:17px;background:none;border:1px solid #3a3320;border-radius:10px;padding:6px 12px}
+.lab{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 74px);left:50%;transform:translateX(-50%);background:var(--r);color:#fff;font-weight:700;font-size:12px;padding:3px 12px;border-radius:12px;z-index:61}
+#pv.crit .lab{display:block}
+
+.dev{font-size:var(--fs,19px);font-weight:400;line-height:1.7;margin:0 0 14px}
+ul.k li{font-size:var(--fs,19px);margin:14px 0}
+.ptt{font-size:25px;letter-spacing:-.03em;font-weight:700}.st{letter-spacing:-.02em}
+.clk.t{display:block}.clk.y{background:var(--y);color:#000}.clk.y.red{background:var(--r);color:#fff}
+#pbtn{width:26px;height:26px;border-radius:50%;background:#0003;font-size:10px;margin-left:8px;vertical-align:middle}
+.nav{border-top:1px solid #2a2a2a;margin:0 16px;padding:10px 0}
+.rf{display:inline-block;margin:6px 8px 0 0;font-weight:700;font-size:15px;color:var(--y);background:#f2c0371a;border:1px solid #f2c03755;border-radius:10px;padding:5px 11px}
+ul.k li .rf{margin-left:0}
+.vs{padding:6px 14px 10px;border-color:#4a3f1c;max-height:62vh;max-height:70dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}.vs.open{bottom:0;left:0;right:0;border-radius:18px 18px 0 0}
+.hdl{width:100%;height:24px;margin:-8px 0 0;position:relative;cursor:pointer}.hdl::after{content:"";position:absolute;left:50%;top:10px;width:44px;height:4px;border-radius:2px;background:#666;transform:translateX(-50%)}
+.vh{display:flex;width:100%;text-align:left;align-items:center;gap:8px}.vh>div{flex:1;min-width:0}.vh span{color:var(--mut);font-size:18px}
+.vr{font-weight:700;font-size:20px}.vp{color:var(--mut);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vb{margin-top:10px;padding:10px;border-radius:12px;background:#1a1a1a}.vb.on{border:1px solid var(--y)}.vb b{color:var(--y)}.vb p{margin:6px 0 0;font-size:var(--fs,19px);line-height:1.6}
+.rfc{background:var(--card2);border-radius:10px;padding:8px;margin:8px 0}
+.dev{margin:0 0 12px}.vrow{margin:4px 0 14px}
+.li{position:relative;padding-left:20px;font-size:var(--fs,19px);margin:16px 0;line-height:1.55}.li::before{content:"•";color:var(--y);position:absolute;left:2px}
+.q{font-size:var(--fs,19px);padding:16px 18px;margin:22px 0;line-height:1.55}
+.rm{background:#1d1d1f;border:1px solid #2c2c2e;border-radius:16px;padding:18px 20px;font-size:calc(var(--fs,19px) - 1px);line-height:1.6;margin:22px 0;color:#c8c8cc}.rm::before{content:none}
+.tr{margin:40px 0 24px;padding-top:18px;border-top:1px solid #2a2a2a;color:#d9b24a;font-style:italic;font-size:calc(var(--fs,19px) - 1px);line-height:1.55}
+#body{padding-bottom:230px}.qc,.tc{background:var(--card2);border-radius:10px;padding:8px;margin:8px 0}
+.tr{text-align:center;border-top:1px solid #2a2a2a;color:#e6e6e8;font-style:normal;font-weight:500}.tr small{display:block;color:var(--mut);font-size:11px;letter-spacing:.1em;margin-bottom:8px}
+.q{font-weight:700}
+.ln{display:block}.ln+.ln{margin-top:6px}.li{margin:24px 0}
+#pv.ed .vs,#pv.ed .fab{display:none}#pv.ed [data-ek]{outline:1px dashed #f2c03777;border-radius:6px;caret-color:var(--y)}
+#tb{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:70;background:#1c1c1e;border:1px solid #3a3320;border-radius:16px;padding:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#tb button{min-width:38px;height:38px;border-radius:10px;background:#2a2a2c;font-size:18px;padding:0 8px}#tb .btn{background:var(--y);color:#000;font-size:14px}#tb .btn.g{background:#2a2a2c;color:#fff}
+.wrap{padding-bottom:120px}
+#nav{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:space-around;align-items:flex-end;background:#0c0c0c;border-top:1px solid #222;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));z-index:10}
+#nav button{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mut);gap:2px;min-width:72px}#nav button span{font-size:20px}#nav .on{color:var(--y)}
+#nav .hm{background:var(--y);color:#000;width:58px;height:58px;border-radius:50%;margin-top:-28px;justify-content:center;min-width:58px;box-shadow:0 0 0 5px #000}#nav .hm span{font-size:26px}
+.nr{display:flex;gap:10px;align-items:center;padding:14px 0;border-bottom:1px solid #222;cursor:pointer}.nr b{font-size:17px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st2{font-size:24px;color:var(--y);padding:0 4px}
+.grp{background:var(--card);border-radius:16px;overflow:hidden;margin:14px 0}.fr{display:flex;align-items:center;gap:12px;padding:15px 16px;border-bottom:1px solid #2a2a2a;width:100%;text-align:left}.fr:last-child{border:0}.fr .ic{color:var(--y);font-size:20px}.fr .ct{color:var(--mut)}
+.hero{border:1.5px solid var(--y);border-radius:22px;padding:18px;background:linear-gradient(135deg,#1c1606,#000);margin:16px 0}.hero small{color:var(--y);letter-spacing:.1em;font-weight:700;font-size:11px}.hero h2{font-size:27px;margin:6px 0 4px;letter-spacing:-.02em}.hero .btn{margin-top:14px}
+.cards{display:flex;gap:10px;margin:14px 0}.sc{flex:1;background:var(--card);border-radius:16px;padding:14px 6px;text-align:center;color:var(--mut);font-size:12px}.sc b{display:block;font-size:26px;color:#fff}
+.sec{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--y);margin:24px 0 2px}.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.qa button{background:var(--card);border-radius:14px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:20px}.qa span{font-size:11px;color:var(--mut)}
+.col{display:flex;flex-direction:column;gap:8px}
+.bc{display:none;gap:6px;align-items:center;margin:14px 0 4px}.ed .bc{display:flex}.bc button{background:var(--card2);border-radius:8px;min-width:34px;height:30px;font-size:14px}.bc .mut{flex:1;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+#tb{top:calc(env(safe-area-inset-top,0px) + 6px);bottom:auto}
+#pv{height:100dvh;bottom:auto;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);overflow:hidden}
+#body{overflow-x:hidden;overflow-wrap:anywhere;padding-left:max(20px,calc((100% - 900px)/2));padding-right:max(20px,calc((100% - 900px)/2))}
+.hd{padding-left:max(16px,calc((100% - 900px)/2));padding-right:max(16px,calc((100% - 900px)/2))}
+.nav{margin:0;padding-left:max(16px,calc((100% - 900px)/2));padding-right:max(16px,calc((100% - 900px)/2))}
+.vs{max-width:900px;margin:0 auto}
+#pv.hc .hd,#pv.hc .nav{display:none}#tg{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:12px;z-index:40;background:#1c1c1ecc;border:1px solid #333;border-radius:14px;padding:4px 10px;font:600 13px ui-monospace,Menlo,monospace;color:var(--mut)}
+#pv.hc #tg{display:block}#tg.red{background:var(--r);color:#fff;border-color:var(--r)}
+#toast{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 70px);z-index:200;background:#2a2a2c;border:1px solid var(--y);color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;display:none;max-width:560px;margin:0 auto}
+.clk{padding:5px 10px;border-radius:14px}.clk b{font-size:20px}.clk small{font-size:10px}.ib{width:42px;border-radius:12px;font-size:18px}.hd{padding-top:8px;padding-bottom:8px;gap:8px}#pbtn{width:22px;height:22px;font-size:9px}
+.fabs{position:fixed;right:16px;bottom:150px;display:flex;flex-direction:column;gap:12px;z-index:30}.fabs .fab{position:static;width:48px;height:48px;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 2px 10px #0008}.fab.off{opacity:.3}#pv.ed .fabs{display:none}
+.sv{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn .sv,.bc .sv{margin-right:4px}#nav .sv{width:24px;height:24px}#nav .hm .sv{width:28px;height:28px}#nav button{min-width:58px}#nav small{font-size:10px}
+.fr .ic{display:flex}.qa .sv{width:22px;height:22px}.mut .sv{width:1em}
+#pv{background:var(--bg);color:var(--tx)}
+#pv.light,#ed.light{--bg:#fff;--card:#f1f1f3;--card2:#e6e6ea;--tx:#111;--mut:#6b6b70;--y:#b8860b}
+#pv.light .rm{background:#f4f4f6;border-color:#dcdce0;color:#333}#pv.light .tr{color:#333;border-color:#ddd}#pv.light .nav{border-color:#ddd}
+#pv.light .vs{background:#f7f5ee;border-color:#e0d3a8}#pv.light .vb{background:#fff}#pv.light .vp{color:#666}#pv.light .hdl::after{background:#bbb}#pv.light .q{background:#b8860b14}
+#pv.light #tg{background:#fffc;border-color:#ccc}#pv.light .fab{color:#000}
+#ed{position:fixed;inset:0 0 auto 0;height:100vh;height:100dvh;z-index:90;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.eh{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid #8884}
+.ef{display:flex;gap:6px;padding:8px 14px;border-bottom:1px solid #8884;overflow-x:auto;align-items:center}.ef button{min-width:42px;height:38px;border-radius:10px;background:var(--card2);font-size:16px;padding:0 10px;white-space:nowrap}
+.eb{flex:1;overflow:auto;padding:6px max(14px,calc((100% - 760px)/2)) 90px}
+.ec{background:var(--card);border-radius:14px;padding:10px;margin:12px 0;border:1px solid transparent}.ec.sel{border-color:var(--y)}.ec .row button{background:var(--card2);border-radius:8px;min-width:36px;height:32px}
+.ec textarea,.ec input,#et{background:var(--bg);color:var(--tx);border:1px solid #8886;font-size:17px;margin-top:6px;line-height:1.5}.ec textarea{min-height:70px;overflow:hidden}
+.ea{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}.ea button{background:var(--card2);border-radius:10px;padding:8px 12px;font-size:14px}
+.sl{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:2px 0;min-height:30px;align-items:center}.sl .pl{width:72px;height:30px;border-radius:13px;background:var(--card2);color:var(--y);font-size:19px;line-height:1;padding:0}.sl button{background:var(--card2);border-radius:10px;padding:7px 11px;font-size:14px}
+.na{width:34px;height:34px;flex:none;border-radius:50%;background:var(--y);display:flex;align-items:center;justify-content:center;padding:0}.na.off{opacity:.3}.nc{flex:none;font-weight:700;color:var(--tx)}#pv .nav{gap:8px;padding-top:6px;padding-bottom:6px}
+html,body,#pv,#body{overscroll-behavior:none}
+*{scrollbar-width:none;-ms-overflow-style:none}*::-webkit-scrollbar{display:none;width:0;height:0}
+.clk.tp{flex:none;min-width:92px;display:flex;flex-direction:column;justify-content:center}.clk.tp b{color:var(--y)}
+@media(max-width:620px){.clk.tp{display:none}}@media(min-width:621px){.nav .nc{display:none}}
+.pw{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px dashed #8886;font-size:16px;line-height:1.5}.pw:empty{display:none}.pw .ln{display:block}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,[role=button],label,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}@media(pointer:coarse){input,textarea,select{font-size:max(16px,1em)}}
+.mh{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px;position:sticky;top:-18px;background:var(--card);z-index:2;padding:6px 0}.mh h3{margin:0}#mx{width:40px;height:40px;border-radius:50%;background:var(--card2);font-size:18px;flex:none}
+.vin{display:none;margin:2px 0 16px;padding:10px 14px;border-left:4px solid var(--y);background:var(--card);border-radius:0 12px 12px 0;font-size:var(--fs,19px);line-height:1.6}.vin.open{display:block}.vin small{display:block;color:var(--y);font-weight:700;letter-spacing:.04em;font-size:12px;margin-bottom:4px}.rf.on{outline:2px solid var(--y)}
+#modal .box>.btn{display:block;width:100%}#pv.inl .vs{display:none}#pv.inl #body{padding-bottom:60px}
+.grp2{background:var(--card);border-radius:14px;padding:2px 14px;margin:6px 0 14px}.acc{border-bottom:1px solid #8883}.acc:last-child{border-bottom:0}
+.ah{display:flex;align-items:center;gap:10px;width:100%;padding:14px 0;text-align:left;background:none;color:var(--tx);font:inherit}.al{font-weight:700;flex:none}.av{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut);font-size:14px;text-align:right}
+.ac{flex:none;transition:transform .2s}.acc.open .ac{transform:rotate(180deg)}.ab{display:none;padding:0 0 14px}.acc.open .ab{display:block}.acc.open .av{display:none}.acc.open .al{color:var(--y)}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two label{margin-top:10px}
+.clk.tt{flex:none;min-width:84px;cursor:pointer;user-select:none}.clk.tt .tsub{display:block;font-size:11px;color:var(--mut);margin-top:2px;white-space:nowrap}.clk.tt.warn{background:var(--y);color:#000}.clk.tt.warn small,.clk.tt.warn .tsub{color:#000b}.clk.tt.over{background:var(--r);color:#fff}.clk.tt.over small,.clk.tt.over .tsub{color:#fffd}.clk.tt.paused{opacity:.6}
+.ls{display:none}
+@media(max-width:380px){.clk small svg{display:none}.clk.tt{min-width:60px}.clk.tt .tsub{font-size:10px}}
+@media(max-width:430px){.lf{display:none}.ls{display:inline}.hd{gap:6px;padding:10px 10px}.ib{width:40px;font-size:18px}.clk{padding:6px 8px}.clk b{font-size:clamp(16px,5vw,22px)}.clk.tt{min-width:66px}#pv.nofs #fsb{display:none}}
+#modal{z-index:120}
+</style></head><body>
+<div id="app" class="wrap"></div><div id="nav"></div>
+<div id="modal"><div class="box" id="mb"></div></div>
+<div id="pv"></div>
+<script src="plataforma.js"></script>
+<script>
+const SRC=document.documentElement.outerHTML;
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const uid=()=>Date.now().toString(36).slice(-4)+Math.random().toString(36).slice(2,7);
+const cleanV=v=>{v=String(v==null?"":v).trim();return /^(texto\s+colado|colado)$/i.test(v)?"":v};
+const str=v=>typeof v=="string"?v:(v==null?"":String(v)),arr=v=>Array.isArray(v)?v:[];
+function normMsg(m){if(!m||typeof m!="object"||Array.isArray(m))return null;const o=m;o.id=str(o.id)||uid();["title","passage","intro","conclusion","notes","guide"].forEach(k=>o[k]=str(o[k]));
+o.minutes=isFinite(+o.minutes)&&o.minutes!==""&&o.minutes!=null?Math.max(0,+o.minutes):20;o.alertMin=o.alertMin==null||o.alertMin===""||!isFinite(+o.alertMin)?5:Math.max(0,+o.alertMin);o.version=str(o.version)||"ARC";o.fav=!!o.fav;o.status=str(o.status)||"rascunho";o.updated=+o.updated||Date.now();o.folder=o.folder?str(o.folder):null;
+o.points=arr(o.points).filter(p=>p&&typeof p=="object"&&!Array.isArray(p)).map(p=>{p.id=str(p.id)||uid();p.title=str(p.title);p.dev=str(p.dev);p.transition=str(p.transition);p.subs=arr(p.subs).map(str);const n=p.subs.length;
+p.refs=arr(p.refs).map(r=>typeof r=="string"?{ref:r,text:"",after:n}:r).filter(r=>r&&typeof r=="object").map(r=>({...r,ref:str(r.ref),text:str(r.text),version:cleanV(r.version)}));
+p.tips=arr(p.tips).map(t=>typeof t=="string"?{text:t,after:n}:t).filter(t=>t&&typeof t=="object").map(t=>({...t,text:str(t.text)}));
+p.quotes=arr(p.quotes).filter(q=>q&&typeof q=="object").map(q=>({...q,text:str(q.text),author:str(q.author),after:q.after==null?0:q.after}));
+if(p.blocks!=null)p.blocks=Array.isArray(p.blocks)?p.blocks.filter(b=>b&&typeof b=="object"&&b.k).map(b=>b.k=="v"?{...b,version:cleanV(b.version)}:b):undefined;return p});return o}
+function normList(a){const seen=new Set();return arr(a).map(normMsg).filter(m=>m&&!seen.has(m.id)&&seen.add(m.id))}
+const ICP={folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',book:'<path d="M12 6c-2-1.5-5-2-8-2v13c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2z"/><path d="M12 6v13"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',sparkle:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',pencil:'<path d="M4 20l1-4 11-11 3 3L8 19zM14 7l3 3"/>',download:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',msgs:'<path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/>',home:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
+const IC=n=>`<svg class="sv" viewBox="0 0 24 24" aria-hidden="true">${ICP[n]}</svg>`;
+let CFG={name:"",version:"ARC",minutes:20,alertMin:5,fs:0,theme:"dark"};try{Object.assign(CFG,JSON.parse(localStorage.getItem("pulpito_cfg")||"{}"))}catch(e){}
+const PLAT=window.APP||null;
+const saveC=()=>{try{localStorage.setItem("pulpito_cfg",JSON.stringify(CFG))}catch(e){}cloudSoon()};
+const demo=()=>({id:uid(),title:"Confiança em Deus nas crises da vida",passage:"Marcos 4:35-41",intro:"",conclusion:"",minutes:20,fav:false,status:"rascunho",notes:"",updated:Date.now(),
+points:[{id:uid(),title:"A tempestade chega para todos",dev:"As tempestades da vida não escolhem hora nem pessoa. Assim como os discípulos experientes foram surpreendidos no mar, também nós somos confrontados por crises inesperadas.",subs:[],refs:[{ref:"Marcos 4:37-38",after:0,text:"E levantou-se grande temporal de vento, e as ondas batiam no barco, de modo que já se enchia. E ele estava na popa, dormindo sobre uma almofada; e acordaram-no e disseram-lhe: Mestre, não se te dá que pereçamos?"}],quotes:[{text:"A fé não remove a tempestade, mas coloca o Senhor da tempestade dentro do barco.",author:"Charles Spurgeon"}],tips:["Enfatizar que a presença de Jesus no barco não impediu a tempestade, mas transformou o desfecho."],transition:""},
+{id:uid(),title:"O medo que silencia a fé",dev:"O medo tem o poder de nos fazer esquecer as promessas que já recebemos. Os discípulos, mesmo tendo visto milagres, entraram em pânico.",subs:["O medo distorce a nossa percepção de Deus","O medo nos faz duvidar do cuidado do Pai","O medo paralisa a ação da fé"],refs:[{ref:"Marcos 4:40",after:3,text:"E disse-lhes: Por que sois assim tão medrosos? Como é que não tendes fé?"}],quotes:[],tips:["Perguntar: quais tempestades têm silenciado a sua fé hoje?"],transition:""},
+{id:uid(),title:"Da tempestade ao testemunho",dev:"Toda tempestade vencida se transforma em testemunho.",subs:[],refs:[{ref:"Marcos 5:19-20",after:0,text:"Jesus, porém, não lho permitiu, mas disse-lhe: Vai para tua casa, para os teus, e anuncia-lhes quanto o Senhor te fez e como teve misericórdia de ti. E ele foi e começou a publicar em Decápolis quanto Jesus lhe tinha feito; e todos se admiravam."}],quotes:[],tips:["Fazer o apelo: convidar a congregação a entregar as tempestades ao Senhor."],transition:""}]});
+let S={msgs:[],cur:null,view:"lib",q:"",pi:0,run:false,el:0,last:0,ck:false};
+function loadMsgs(){let raw=null;try{raw=localStorage.getItem("pulpito")}catch(e){}
+if(raw){try{const v=JSON.parse(raw);return{list:normList(Array.isArray(v)?v:(v&&v.msgs))}}catch(e){try{localStorage.setItem("pulpito_corrupt",raw)}catch(_){}
+try{const b=JSON.parse(localStorage.getItem("pulpito_bak")||"null");if(b&&b.d){const l=normList(JSON.parse(b.d));if(l.length)return{list:l,note:"Seus dados estavam danificados. Recuperei a cópia automática das "+new Date(b.t).toTimeString().slice(0,5)+"."}}}catch(_){}
+return{list:[],note:"Não consegui ler os dados salvos. Guardei uma cópia bruta para recuperação."}}}return{list:[]}}
+const L0=loadMsgs();S.msgs=L0.list;S.note=L0.note||"";
+if(!S.msgs.length){const d0=normMsg(demo());d0.demo=true;d0.c=d0.updated;S.msgs=[d0]}
+S.fs=19;S.sel=0;S.sh=false;
+const sents=t=>String(t||"").split(/\n+/).flatMap(x=>x.split(/(?<=[.!?…]["”']?)\s+(?=[A-ZÁÀÂÃÉÊÍÓÔÕÚÇ"“¿¡])/)).map(x=>x.trim()).filter(Boolean);
+const afterSel=(p,a)=>`<div class="row"><span class="mut">Aparece:</span><select data-ra style="background:#1c1c1e;color:#fff;border-radius:8px;padding:6px">${[...Array(p.subs.length+1).keys()].map(n=>`<option value="${n}"${Math.min(+a||0,p.subs.length)==n?" selected":""}>${n?"após o item "+n:"após o desenvolvimento"}</option>`).join("")}</select></div>`;
+let bakT=0;
+const save=()=>{try{const prev=localStorage.getItem("pulpito"),now=Date.now();if(prev&&now-bakT>300000){bakT=now;try{localStorage.setItem("pulpito_bak",JSON.stringify({t:now,d:prev}))}catch(e){}}localStorage.setItem("pulpito",JSON.stringify(S.msgs));S.saveErr=0}
+catch(e){if(!S.saveErr){S.saveErr=1;try{toast("Não consegui salvar neste aparelho (memória cheia ou aba privada). Baixe um backup em Ajustes.")}catch(_){}}}cloudSoon()};
+const M=()=>S.msgs.find(m=>m.id===S.cur);
+function modal(html,wire){$("#mb").innerHTML=html;$("#modal").style.display="flex";wire&&wire()}
+const closeM=()=>$("#modal").style.display="none";
+const lines=v=>v.split("\n").map(s=>s.trim()).filter(Boolean);
+/* ---------- biblioteca ---------- */
+let FOLD=[];try{FOLD=JSON.parse(localStorage.getItem("pulpito_f")||"[]")}catch(e){}
+const saveF=()=>{try{localStorage.setItem("pulpito_f",JSON.stringify(FOLD))}catch(e){}cloudSoon()};
+S.tab="home";S.folder=null;
+const dt=t=>new Date(t).toLocaleDateString("pt-BR",{day:"2-digit",month:"short"});
+const row=m=>`<div class="nr" data-o="${m.id}"><div class="sp" style="min-width:0"><b>${esc(m.title||"Sem título")}</b><div class="mut">${dt(m.updated)} · ${esc(m.passage||"sem passagem")} · ${m.points.length} pontos${m.status=="pronta"?" · pronta":""}</div></div><button data-f="${m.id}" class="st2" aria-label="Favoritar">${m.fav?"★":"☆"}</button></div>`;
+function ask(t,v,cb){modal(`<h3>${t}</h3><input id="an" value="${esc(v||"")}" placeholder="Nome"><div class="row" style="margin-top:12px"><button class="btn" id="aok">OK</button><button class="btn g" id="ano">Cancelar</button></div>`,()=>{$("#ano").onclick=closeM;$("#aok").onclick=()=>{const x=$("#an").value.trim();if(x){closeM();cb(x)}}});setTimeout(()=>{const i=$("#an");i&&i.focus()},50)}
+function openMenu(id){const m=S.msgs.find(x=>x.id==id);modal(`<h3>${esc(m.title||"Sem título")}</h3><div class="col"><button class="btn" id="a1">▶︎ Pregar</button><button class="btn g" id="a2">✎ Editar</button><button class="btn g" id="a3">${m.fav?"★ Remover dos favoritos":"☆ Favoritar"}</button><button class="btn g" id="a4">${IC("folder")} Mover para pasta</button><button class="btn g" id="a7">⬇ Baixar em HTML</button><button class="btn d" id="a5">${IC("trash")} Excluir</button><button class="btn g" id="a6">Fechar</button></div>`,()=>{
+$("#a1").onclick=()=>{closeM();S.cur=id;preach()};$("#a2").onclick=()=>{closeM();S.cur=id;edit()};
+$("#a3").onclick=()=>{m.fav=!m.fav;save();closeM();lib()};$("#a4").onclick=()=>{closeM();moveMenu(m)};$("#a6").onclick=closeM;
+$("#a7").onclick=()=>{closeM();exportOne(id)};
+$("#a5").onclick=()=>modal(`<p>Excluir esta mensagem definitivamente?</p><div class="row"><button class="btn d" id="ok">Excluir</button><button class="btn g" id="no">Cancelar</button></div>`,()=>{$("#no").onclick=closeM;$("#ok").onclick=()=>{const gone=S.msgs.find(x=>x.id==id);if(gone){TRASH.unshift(gone);TRASH.length=Math.min(TRASH.length,15);saveT()}S.msgs=S.msgs.filter(x=>x.id!=id);DEAD.push(id);saveD();save();closeM();lib();toast("Mensagem excluída. Dá para recuperar em Ajustes > Lixeira.")}})})}
+function moveMenu(m){modal(`<h3>Mover para…</h3><div class="col"><button class="btn g" data-mv="">Sem pasta</button>${FOLD.map(f=>`<button class="btn g" data-mv="${f.id}">${IC("folder")} ${esc(f.name)}</button>`).join("")}<button class="btn" id="mn">+ Nova pasta</button><button class="btn g" id="mvx">Cancelar</button></div>`,()=>{
+document.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{m.folder=b.dataset.mv||null;save();closeM();lib()});$("#mvx").onclick=closeM;
+$("#mn").onclick=()=>{closeM();ask("Nova pasta","",x=>{const f={id:uid(),name:x};FOLD.push(f);saveF();m.folder=f.id;save();lib()})}})}
+function folderMenu(){const f=FOLD.find(x=>x.id==S.folder);if(!f)return;modal(`<h3>${IC("folder")} ${esc(f.name)}</h3><div class="col"><button class="btn g" id="f1">Renomear</button><button class="btn d" id="f2">Excluir pasta</button><button class="btn g" id="f3">Fechar</button></div>`,()=>{$("#f3").onclick=closeM;
+$("#f1").onclick=()=>{closeM();ask("Renomear pasta",f.name,x=>{f.name=x;saveF();lib()})};
+$("#f2").onclick=()=>modal(`<p>Excluir a pasta? As mensagens não são apagadas, ficam sem pasta.</p><div class="row"><button class="btn d" id="ok">Excluir pasta</button><button class="btn g" id="no">Cancelar</button></div>`,()=>{$("#no").onclick=closeM;$("#ok").onclick=()=>{S.msgs.forEach(m=>{if(m.folder==f.id)m.folder=null});FOLD=FOLD.filter(x=>x.id!=f.id);S.folder=null;save();saveF();closeM();lib()}})})}
+function confWire(){$("#trb").onclick=trashUI;$("#bkr").onclick=restoreBak;
+if(PLAT){const kb=$("#iak"),ks=$("#ias");$("#iasv").onclick=async()=>{const k=kb.value.trim();if(!k){ks.textContent="Cole a chave primeiro.";return}ks.textContent="Conferindo a chave…";$("#iasv").disabled=true;try{await PLAT.testKey(k);const ok=PLAT.setKey(k);if($("#iak")===kb){if(ok)lib();else ks.textContent="Não consegui guardar a chave neste aparelho."}if(ok)toast("IA conectada.")}catch(e){ks.textContent=e.pt||"Não consegui conferir a chave agora."}$("#iasv").disabled=false};
+const rm=$("#iarm");if(rm)rm.onclick=()=>{PLAT.setKey("");lib();toast("Chave removida deste aparelho.")};const ins=$("#ins");if(ins)ins.onclick=PLAT.installHelp}
+if($("#clp"))$("#clp").onclick=async()=>{CL.sent={};await cloudPush();$("#cls").textContent=cloudTxt()};
+if($("#clr"))$("#clr").onclick=async()=>{const n=await cloudPull();toast(CL.col?(n+" mensagens restauradas ou atualizadas"):"Nuvem indisponível agora");lib()};
+$("#cfs").onclick=()=>{S.fsp=!S.fsp;try{localStorage.setItem("pulpito_fsp",S.fsp?"1":"0")}catch(e){}$("#cfs").textContent="Iniciar pregação em tela cheia: "+(S.fsp?"Sim":"Não")};
+$("#csv").onclick=()=>{CFG.name=$("#cn").value.trim();CFG.version=$("#cv").value.trim()||"ARC";CFG.minutes=Math.max(0,+$("#cm").value||0);CFG.alertMin=$("#ca").value===""?5:Math.max(0,+$("#ca").value);CFG.fs=Math.max(0,+$("#cf").value||0);saveC();S.fsU=false;$("#csv").textContent="Salvo ✓"};
+$("#imp").onclick=()=>modal(`<h3>Importar backup</h3><p class="mut">Escolha o arquivo de backup ou cole o conteúdo dele. Mensagens com o mesmo identificador não são duplicadas.</p><input id="ifl" type="file" accept=".json,application/json,text/plain" aria-label="Arquivo de backup" style="margin-bottom:8px"><textarea id="ib" style="min-height:160px" placeholder="Ou cole aqui"></textarea><div class="row" style="margin-top:12px"><button class="btn" id="iok">Importar</button><button class="btn g" id="ino">Cancelar</button></div><p id="ier" class="mut"></p>`,()=>{$("#ifl").onchange=async e=>{const f=e.target.files[0];if(f)try{$("#ib").value=await f.text();$("#ier").textContent="Arquivo carregado. Toque em Importar."}catch(_){$("#ier").textContent="Não consegui ler o arquivo."}};$("#ino").onclick=closeM;$("#iok").onclick=()=>{try{const d=JSON.parse($("#ib").value),ms=Array.isArray(d)?d:d.msgs||[],fs=d.folders||[];let n=0;ms.forEach(m=>{const nm=m&&m.id&&Array.isArray(m.points)?normMsg(m):null;if(nm&&!S.msgs.some(x=>x.id==nm.id)){S.msgs.push(nm);n++}});fs.forEach(f=>{if(f&&f.id&&!FOLD.some(x=>x.id==f.id))FOLD.push(f)});save();saveF();closeM();toast(n+" mensagens importadas");lib()}catch(e){$("#ier").textContent="Arquivo inválido."}}})}
+function newMsg(){const m={id:uid(),title:"",passage:"",intro:"",conclusion:"",minutes:CFG.minutes,alertMin:CFG.alertMin,version:CFG.version||"ARC",fav:false,status:"rascunho",notes:"",updated:Date.now(),points:[],folder:(S.folder&&S.folder!="all")?S.folder:null};S.msgs.unshift(m);S.cur=m.id;save();edit()}
+async function exportB(){const data=JSON.stringify({msgs:S.msgs,folders:FOLD},null,2);try{const d=await claude.use("downloads");if(d){await d.save({filename:"pulpito-backup.json",data});return}}catch(e){}modal(`<p class="mut">Copie o backup:</p><textarea style="min-height:200px">${esc(data)}</textarea><button class="btn g" onclick="closeM()" style="margin-top:8px">Fechar</button>`)}
+function nav(){const n=$("#nav");n.style.display="flex";const it=(t,ic,l)=>`<button data-t="${t}" class="${S.tab==t?"on":""}">${IC(ic)}<small>${l}</small></button>`;
+n.innerHTML=it("msgs","msgs","Mensagens")+it("pastas","folder","Pastas")+`<button data-t="home" class="hm" aria-label="Início">${IC("home")}</button>`+it("fav","star","Favoritos")+it("conf","gear","Ajustes");
+n.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;S.folder=null;S.q="";lib()})}
+function lib(){const app=$("#app"),q=S.q.toLowerCase();let h="";document.body.style.overflow="";
+const list=a=>a.length?a.map(row).join(""):'<p class="mut">Nada por aqui ainda.</p>';
+const byUp=a=>[...a].sort((x,y)=>y.updated-x.updated);
+const srch=`<input id="q" placeholder="Buscar" value="${esc(S.q)}" style="margin:8px 0">`;
+if(S.tab=="home"){const nx=S.msgs.filter(m=>m.points.length).sort((a,b)=>(b.status=="pronta")-(a.status=="pronta")||b.updated-a.updated)[0];const hr=new Date().getHours();
+h=`<h1>Olá, ${esc(CFG.name||"pregador")}</h1><div class="mut">Prepare, organize e apresente suas mensagens.</div>
+${nx?`<div class="hero"><small>SUA PRÓXIMA PREGAÇÃO</small><h2>${esc(nx.title||"Sem título")}</h2><div class="mut">${IC("book")} ${esc(nx.passage||"sem passagem")} · ${nx.points.length} pontos${nx.minutes?" · "+nx.minutes+" min":""}</div><button class="btn" data-p="${nx.id}">▶ Iniciar pregação</button></div>`:`<div class="hero"><h2>Nenhuma mensagem ainda</h2><button class="btn" data-new>+ Nova mensagem</button></div>`}
+<div class="cards"><div class="sc"><b>${S.msgs.length}</b>Mensagens</div><div class="sc"><b>${S.msgs.filter(m=>m.fav).length}</b>Favoritas</div><div class="sc"><b>${FOLD.length}</b>Pastas</div></div>
+<div class="sec">Continue de onde parou</div>${list(byUp(S.msgs).slice(0,3))}
+<div class="sec">Acesso rápido</div><div class="qa"><button data-new>${IC("pencil")}<span>Nova</span></button><button data-go="pastas">${IC("folder")}<span>Pastas</span></button><button data-go="fav">${IC("star")}<span>Favoritas</span></button><button id="exp">${IC("download")}<span>Backup</span></button></div>`}
+else if(S.tab=="fav"){h=`<h1>Favoritos</h1>${S.msgs.some(m=>m.fav)?list(byUp(S.msgs.filter(m=>m.fav))):'<p class="mut">Toque na ☆ de uma mensagem para ela aparecer aqui.</p>'}`}
+else if(S.tab=="conf"){h=`<h1>Configurações</h1><div class="grp" style="padding:14px 16px"><label style="margin-top:0">Seu nome</label><input id="cn" value="${esc(CFG.name)}" placeholder="Seu nome"><label>Versão da Bíblia padrão</label><input id="cv" value="${esc(CFG.version)}"><label>Duração padrão da mensagem (min)</label><input id="cm" type="number" min="0" value="${CFG.minutes}"><label>Alerta vermelho padrão (min · 0 = sem alerta)</label><input id="ca" type="number" min="0" value="${CFG.alertMin}"><label>Tamanho do texto na pregação (0 = automático)</label><input id="cf" type="number" min="0" max="44" value="${CFG.fs||0}"><label>Tela cheia</label><button class="btn g" id="cfs">Iniciar pregação em tela cheia: ${S.fsp?"Sim":"Não"}</button><button class="btn" id="csv" style="margin-top:16px;width:100%">Salvar</button></div>${PLAT?`<div class="grp" style="padding:14px 16px"><label style="margin-top:0">Inteligência artificial</label><p class="mut">${PLAT.getKey()?"Conectada com a sua chave. A IA responde direto no app.":"Sem chave, o app prepara o pedido para você colar no seu Claude e trazer a resposta. Com uma chave da API da Anthropic (cobrada por uso), a IA responde direto aqui."}</p><input id="iak" type="password" autocomplete="off" placeholder="${PLAT.getKey()?"Chave salva. Cole outra para trocar":"sk-ant-…"}" aria-label="Chave da API"><p class="mut" id="ias" role="status">A chave fica só neste aparelho.</p><div class="col"><button class="btn g" id="iasv">Salvar chave</button>${PLAT.getKey()?'<button class="btn d" id="iarm">Remover chave</button>':""}</div></div>${PLAT.installed()?"":`<div class="grp" style="padding:14px 16px"><label style="margin-top:0">Aplicativo</label><div class="col"><button class="btn g" id="ins">${IC("download")} Instalar neste aparelho</button></div></div>`}`:""}${CL.col?`<div class="grp" style="padding:14px 16px"><label style="margin-top:0">Cópia na nuvem</label><p class="mut" id="cls">${cloudTxt()}</p><div class="col"><button class="btn g" id="clp">Salvar cópia agora</button><button class="btn g" id="clr">Restaurar da nuvem</button></div></div>`:""}<div class="grp" style="padding:14px 16px"><label style="margin-top:0">Recuperação</label><p class="mut">Mensagens excluídas ficam na lixeira (até 15). O app também guarda uma cópia automática dos seus dados a cada poucos minutos.</p><div class="col"><button class="btn g" id="trb">Lixeira (${TRASH.length})</button><button class="btn g" id="bkr">Restaurar da cópia automática${bkLabel()}</button></div></div><div class="grp" style="padding:14px 16px"><label style="margin-top:0">Backup manual</label><div class="col"><button class="btn g" id="exp">${IC("download")} Baixar backup</button><button class="btn g" id="imp">Importar backup</button></div></div><p class="mut">Mensagens novas usam estes padrões. As que já existem mantêm os seus.</p>`}
+else if(S.tab=="msgs"){h=`<h1>Mensagens</h1>${srch}<div class="row" style="margin:6px 0"><button class="btn s" data-new>+ Nova mensagem</button></div>${list(byUp(S.msgs.filter(m=>(m.title+m.passage).toLowerCase().includes(q))))}`}
+else if(S.folder==null){h=`<h1>Pastas</h1>`;
+if(!q)h+=`<div class="grp"><button class="fr" data-fo="all"><span class="ic">${IC("msgs")}</span><b class="sp">Todas as mensagens</b><span class="ct">${S.msgs.length} ›</span></button>${FOLD.map(f=>`<button class="fr" data-fo="${f.id}"><span class="ic">${IC("folder")}</span><b class="sp">${esc(f.name)}</b><span class="ct">${S.msgs.filter(m=>m.folder==f.id).length} ›</span></button>`).join("")}</div><div class="row"><button class="btn g s" data-nf>+ Nova pasta</button><button class="btn s" data-new>+ Nova mensagem</button></div>`;
+else h+=list(byUp(S.msgs.filter(m=>(m.title+m.passage).toLowerCase().includes(q))))}
+else{const f=FOLD.find(x=>x.id==S.folder);h=`<div class="row"><button class="btn g s" data-back>‹ Pastas</button><span class="sp"></span>${f?'<button class="btn g s" data-fm>⋯</button>':""}<button class="btn s" data-new>+ Nova</button></div><h1>${f?esc(f.name):"Todas as mensagens"}</h1>${srch}${list(byUp(S.msgs.filter(m=>(S.folder=="all"||m.folder==S.folder)&&(m.title+m.passage).toLowerCase().includes(q))))}`}
+app.innerHTML=h;
+app.querySelectorAll("[data-o]").forEach(el=>el.onclick=()=>openMenu(el.dataset.o));
+app.querySelectorAll("[data-f]").forEach(b=>b.onclick=e=>{e.stopPropagation();const m=S.msgs.find(x=>x.id==b.dataset.f);m.fav=!m.fav;save();lib()});
+app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{S.cur=b.dataset.p;preach()});
+app.querySelectorAll("[data-new]").forEach(b=>b.onclick=newMsg);
+app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{S.tab=b.dataset.go;S.folder=null;lib()});
+app.querySelectorAll("[data-fo]").forEach(b=>b.onclick=()=>{S.folder=b.dataset.fo;S.q="";lib()});
+const nf=app.querySelector("[data-nf]");if(nf)nf.onclick=()=>ask("Nova pasta","",x=>{FOLD.push({id:uid(),name:x});saveF();lib()});
+const bk=app.querySelector("[data-back]");if(bk)bk.onclick=()=>{S.folder=null;S.q="";lib()};
+const fm=app.querySelector("[data-fm]");if(fm)fm.onclick=folderMenu;
+const ex=app.querySelector("#exp");if(ex)ex.onclick=exportB;
+const qi=$("#q");if(qi)qi.oninput=e=>{S.q=e.target.value;lib();const i=$("#q");i.focus();i.setSelectionRange(99,99)};
+if(S.tab=="conf")confWire();nav()}
+/* ---------- edição ---------- */
+const nz=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+const inMat=(frag,mat)=>{const f=nz(frag);return f.length>=8&&(" "+nz(mat)+" ").includes(" "+f+" ")};
+async function ai(prompt,tries=2,ms=240000){let sm=null;try{sm=await claude.use("sample")}catch(e){}if(!sm)throw new Error("indisponivel");if(sm.manual)return sm.json(prompt);let err=null;
+for(let i=0;i<tries;i++){let to;const ac=new AbortController();try{const r=await Promise.race([sm.json(prompt,{modelTier:"complex",signal:ac.signal}),new Promise((_,rj)=>{to=setTimeout(()=>{rj(new Error("timeout"));ac.abort()},ms)})]);clearTimeout(to);if(r!=null)return r;err=new Error("vazio")}catch(e){clearTimeout(to);err=e;if(e&&(e.message=="timeout"||e.final))break}}throw err||new Error("falha")}
+const STOPW=new Set("para como mais pela pelo pelas pelos esta este estes estas isso essa esse aquele aquela quando onde porque pois mas porem tambem ainda sobre entre desde ate suas seus nossa nosso voce voces deles delas todos todas cada nada sendo foram sera serao tinha tinham ainda assim isso esse essa este esta nosso nossa dele dela entao aqui ali ser ter tem com sem por uma uns umas dos das nas nos que".split(" "));
+const toks=t=>nz(t).split(" ").filter(w=>w.length>=4&&!STOPW.has(w));
+function overlapV(item,vt){const a=toks(item);if(a.length<3)return{n:0,f:0};const v=new Set(toks(vt)),n=a.filter(w=>v.has(w)).length;return{n,f:n/a.length}}
+const noLabel=t=>String(t||"").replace(/^\s*(perguntar|pergunta|enfatizar|apelo|convidar|pausar|lembrar|refletir|reflexão)\s*:?\s*/i,"");
+function sim(a,b){const x=nz(a),y=nz(b);if(!x||!y)return 0;if(x===y)return 1;const sh=x.length<=y.length?x:y,lo=sh===x?y:x;if(sh.length>=12&&lo.includes(sh))return .95;const A=new Set(x.split(" ")),B=new Set(y.split(" "));if(Math.min(A.size,B.size)<4)return 0;let c=0;A.forEach(w=>{if(B.has(w))c++});return c/Math.min(A.size,B.size)}
+function tidyPoint(p){let moved=0,dup=0;p.subs=arr(p.subs);p.refs=arr(p.refs);p.quotes=arr(p.quotes);p.tips=arr(p.tips);
+for(let i=1;i<p.subs.length;i++){for(let k=0;k<i;k++){if(sim(p.subs[i],p.subs[k])>=.9){p.subs.splice(i,1);[p.refs,p.quotes,p.tips].forEach(c=>c.forEach(o=>{if(o.after>i)o.after--}));dup++;i--;break}}}
+p.refs.forEach(r=>{const n=p.subs.length,a=Math.max(0,Math.min(+r.after||0,n)),rn=nz(r.ref);let na=a;
+const j=rn.length>=5?p.subs.findIndex(x=>nz(x).includes(rn)):-1;
+if(j>=0){const len=(p.subs[j].match(/\S+/g)||[]).length;na=len<=14?j+1:j}
+else if(r.text){for(let i=0;i<Math.min(a,n);i++){const o=overlapV(p.subs[i],r.text);if((o.n>=3&&o.f>=.35)||(o.n>=2&&o.f>=.5)){na=i;break}}}
+if(na<a){r.after=na;moved++}});
+const pool=[p.title,p.dev,...p.subs],seen=[];
+p.tips=p.tips.filter(t=>{if(!String(t.text||"").trim())return false;const x=noLabel(t.text);if(!x.trim())return true;if(pool.some(y=>y&&sim(x,y)>=.8)||seen.some(y=>sim(x,y)>=.8)){dup++;return false}seen.push(x);return true});
+return{moved,dup}}
+function buildPoints(r,mat){const src=Array.isArray(r)?r:arr(r&&(r.points||(r.result&&r.result.points)));let dq=0,chk=0,nv=0,mv=0,dp=0;
+let pts=src.filter(p=>p&&typeof p=="object"&&!Array.isArray(p)).map(p=>{const subs=arr(p.subs).map(x=>str(x).trim()).filter(Boolean),n=subs.length,cl=a=>Math.max(0,Math.min(Math.floor(+a)||0,n)),seen=new Set();
+const refs=arr(p.refs).map(x=>typeof x=="string"?{ref:x}:x).filter(x=>x&&typeof x=="object"&&str(x.ref).trim()).map(x=>{const text=str(x.text).trim(),fromMat=text&&inMat(text,mat),c=text?!fromMat:true;if(c)chk++;return{ref:str(x.ref).trim(),text,version:cleanV(x.version),after:cl(x.after),check:c}}).filter(x=>{const k=nz(x.ref);if(!k||seen.has(k))return false;seen.add(k);return true});
+const quotes=arr(p.quotes).filter(q=>q&&typeof q=="object"&&str(q.text).trim()).filter(q=>{if(inMat(q.text,mat))return true;dq++;return false}).map(q=>({text:str(q.text).trim(),author:str(q.author).trim(),after:cl(q.after)}));
+const tips=arr(p.tips).map(t=>typeof t=="string"?{text:t,after:n}:t).filter(t=>t&&typeof t=="object"&&str(t.text).trim()).map(t=>{if(t.nova)nv++;return{text:str(t.text).trim(),after:cl(t.after)}});
+const o={id:uid(),title:str(p.title).replace(/^\s*\d+\s*[.)\-–:]\s*/,"").trim(),dev:str(p.dev).trim(),subs,refs,quotes,tips,transition:str(p.transition).trim()};const tr=tidyPoint(o);mv+=tr.moved;dp+=tr.dup;return o}).filter(p=>p.title||p.dev||p.subs.length);
+pts.forEach((p,i)=>{if(i<pts.length-1){if(!p.transition){const nx=pts[i+1].title;p.transition=nx?"Agora vamos ver: "+nx:""}}else{p.transition="";if(!/^conclus/i.test(p.title))p.title=p.title?"Conclusão: "+p.title:"Conclusão"}});
+return{points:pts,dropped:dq,check:chk,nova:nv,moved:mv,dup:dp}}
+function edit(){const m=M();const fromLib=$("#nav").style.display!="none";$("#nav").style.display="none";S.acc=S.acc||{};
+const accPrev=v=>{v=String(v||"").trim().split("\n")[0];return v?(v.length>46?v.slice(0,46)+"…":v):"—"};
+const acc=(k,label,body,val)=>{const st=S.acc[m.id+":"+k],open=st!=null?!!st:m.points.length>0;return `<div class="acc${open?" open":""}" data-k="${k}"><button type="button" class="ah"><span class="al">${label}</span><span class="av">${esc(accPrev(val))}</span><svg class="ac" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="ab">${body}</div></div>`};
+$("#app").innerHTML=`<div class="row"><button class="btn g s" id="bk">← Biblioteca</button><span class="sp"></span><button class="btn s" id="pr">▶︎ Pregar</button></div>
+<h1>Preparação</h1>
+<label>Material livre (notas, rascunho, transcrição)</label><textarea id="notes" style="min-height:140px" placeholder="Cole aqui suas ideias, versículos, citações…">${esc(m.notes)}</textarea>
+<label>Direcionamento para a IA (opcional)</label><textarea id="guide" style="min-height:84px" placeholder="Ex.: não exclua a história do barco; inclua a parte sobre o medo; deixe os pontos mais curtos; quero 5 pontos…">${esc(m.guide||"")}</textarea>
+<div class="row" style="margin-top:8px"><button class="btn" id="ai">${IC("sparkle")} Organizar com IA</button><button class="btn g" id="vf">Completar versículos</button><button class="btn g" id="tid">Ajustar ordem e repetições</button>${S.aiUndo&&S.aiUndo.id==m.id?'<button class="btn g" id="aiu">↶ Desfazer organização</button>':""}<span class="mut" id="ais"></span></div>
+<label>Dados da mensagem</label><div class="grp2">${acc("title","Título",`<input id="title" value="${esc(m.title)}">`,m.title)}${acc("passage","Texto bíblico principal",`<input id="passage" value="${esc(m.passage)}">`,m.passage)}${acc("ver","Versão da Bíblia",`<input id="ver" value="${esc(m.version)}">`,m.version)}${acc("intro","Introdução",`<textarea id="intro">${esc(m.intro)}</textarea>`,m.intro)}${acc("concl","Conclusão / apelo",`<textarea id="concl">${esc(m.conclusion)}</textarea>`,m.conclusion)}</div>
+<h2>Pontos</h2>
+${m.points.map((p,i)=>`<div class="pt" data-i="${i}"><div class="row"><b class="sp">Ponto ${i+1}</b><button class="btn g s" data-a="up">↑</button><button class="btn g s" data-a="dn">↓</button><button class="btn d s" data-a="del">✕</button></div>
+<label>Título</label><input data-k="title" value="${esc(p.title)}">
+<label>Desenvolvimento</label><textarea data-k="dev">${esc(p.dev)}</textarea>
+<label>Subdivisões (separe ideias com uma linha em branco; frases da mesma ideia ficam juntas)</label><textarea data-k="subs" style="min-height:120px">${esc(p.subs.join("\n\n"))}</textarea>
+<label>Versículos completos</label>${p.refs.map((r,j)=>`<div class="rfc" data-ck="${r.check?1:0}" data-v="${esc(r.version||"")}"><div class="row"><input data-rr placeholder="Ex.: Marcos 4:40" value="${esc(r.ref)}" class="sp"><button class="btn d s" data-a="delref" data-j="${j}">✕</button></div><textarea data-rt placeholder="Texto completo do versículo">${esc(r.text)}</textarea><div class="row"><span class="mut">Aparece:</span><select data-ra style="background:#1c1c1e;color:#fff;border-radius:8px;padding:6px">${[...Array(p.subs.length+1).keys()].map(n=>`<option value="${n}"${Math.min(+r.after||0,p.subs.length)==n?" selected":""}>${n?"após o item "+n:"após o desenvolvimento"}</option>`).join("")}</select></div></div>`).join("")}<button class="btn g s" data-a="addref">+ Versículo</button>
+<label>Citações</label>${p.quotes.map((q,j)=>`<div class="qc"><div class="row"><b class="sp mut">Citação ${j+1}</b><button class="btn d s" data-a="delq" data-j="${j}">✕</button></div><textarea data-qt placeholder="Texto da citação">${esc(q.text)}</textarea><input data-qa placeholder="Autor" value="${esc(q.author)}" style="margin:6px 0">${afterSel(p,q.after)}</div>`).join("")}<button class="btn g s" data-a="addq">+ Citação</button>
+<label>Perguntas e lembretes privados</label>${p.tips.map((t,j)=>`<div class="tc"><div class="row"><b class="sp mut">Lembrete ${j+1}</b><button class="btn d s" data-a="delt" data-j="${j}">✕</button></div><textarea data-tt placeholder="Ex.: Perguntar: …">${esc(t.text)}</textarea>${afterSel(p,t.after)}</div>`).join("")}<button class="btn g s" data-a="addt">+ Lembrete</button>
+<label>Transição</label><input data-k="transition" value="${esc(p.transition)}"></div>`).join("")}
+<button class="btn g" id="addp">+ Adicionar ponto</button>
+<label style="margin-top:22px">Tempo e alerta</label><div class="grp2" style="padding:6px 14px 14px"><div class="two"><div><label>Duração planejada (min)</label><input id="min" type="number" min="0" value="${m.minutes||""}"></div><div><label>Alerta vermelho (min · 0 = sem)</label><input id="amin" type="number" min="0" value="${m.alertMin??5}"></div></div></div>
+<div class="row" style="margin:16px 0"><button class="btn g" id="draft">Salvar rascunho</button><button class="btn" id="ready">Marcar como pronta</button></div>`;
+const sv=()=>{m.notes=$("#notes").value;m.guide=($("#guide")||{value:m.guide||""}).value;m.title=$("#title").value;m.passage=$("#passage").value;m.minutes=+$("#min").value||0;m.version=$("#ver").value.trim()||"ARC";m.alertMin=$("#amin").value===""?5:Math.max(0,+$("#amin").value);m.intro=$("#intro").value;m.conclusion=$("#concl").value;
+document.querySelectorAll(".pt").forEach(el=>{const p=m.points[+el.dataset.i];const sg=()=>JSON.stringify([p.title,p.dev,p.subs,p.refs.map(r=>[r.ref,r.text,+r.after,r.version||""]),p.quotes.map(q=>[q.text,q.author,+q.after]),p.tips.map(t=>[t.text,+t.after]),p.transition]);const s0=sg();el.querySelectorAll("[data-k]").forEach(f=>{const k=f.dataset.k,v=f.value;
+if(k=="subs")p[k]=v.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);else if(k=="quotes")p.quotes=lines(v).map(l=>{const [t,...a]=l.split("|");return{text:t.trim(),author:a.join("|").trim()}});else p[k]=v});p.refs=[...el.querySelectorAll(".rfc")].map(c=>({ref:c.querySelector("[data-rr]").value.trim(),text:c.querySelector("[data-rt]").value.trim(),after:+c.querySelector("[data-ra]").value,check:c.dataset.ck=="1",version:c.dataset.v||""}));p.quotes=[...el.querySelectorAll(".qc")].map(c=>({text:c.querySelector("[data-qt]").value.trim(),author:c.querySelector("[data-qa]").value.trim(),after:+c.querySelector("[data-ra]").value}));p.tips=[...el.querySelectorAll(".tc")].map(c=>({text:c.querySelector("[data-tt]").value.trim(),after:+c.querySelector("[data-ra]").value}));if(sg()!==s0)p.blocks=null});m.updated=Date.now();save()};
+document.querySelectorAll("input,textarea").forEach(e=>e.addEventListener("change",sv));$("#title").addEventListener("change",()=>{m.titleAuto=false;save()});
+$("#bk").onclick=()=>{sv();lib()};$("#pr").onclick=()=>{sv();preach()};
+$("#draft").onclick=()=>{sv();m.status="rascunho";save();$("#draft").textContent="Salvo ✓"};
+$("#ready").onclick=()=>{sv();m.status="pronta";save();$("#ready").textContent="Marcada ✓"};
+$("#addp").onclick=()=>{sv();m.points.push({id:uid(),title:"",dev:"",subs:[],refs:[],quotes:[],tips:[],transition:""});save();edit()};
+document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{sv();const i=+b.closest(".pt").dataset.i,a=b.dataset.a;
+if(a=="del"){m.points.splice(i,1)}else if(a=="addref"){m.points[i].refs.push({ref:"",text:"",after:m.points[i].subs.length})}else if(a=="delref"){m.points[i].refs.splice(+b.dataset.j,1)}else if(a=="addq"){m.points[i].quotes.push({text:"",author:"",after:0})}else if(a=="delq"){m.points[i].quotes.splice(+b.dataset.j,1)}else if(a=="addt"){m.points[i].tips.push({text:"",after:m.points[i].subs.length})}else if(a=="delt"){m.points[i].tips.splice(+b.dataset.j,1)}else{const j=a=="up"?i-1:i+1;if(j<0||j>=m.points.length)return;[m.points[i],m.points[j]]=[m.points[j],m.points[i]]}save();edit()});
+document.querySelectorAll(".acc").forEach(a=>{const h=a.querySelector(".ah"),f=a.querySelector("input,textarea"),v=a.querySelector(".av");h.onclick=()=>{a.classList.toggle("open");S.acc[m.id+":"+a.dataset.k]=a.classList.contains("open")?1:0;if(a.classList.contains("open")&&f&&!f.value)setTimeout(()=>{try{f.focus({preventScroll:true})}catch(e){}},0)};f.addEventListener("input",()=>{v.textContent=accPrev(f.value)})});
+if(fromLib){window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;$("#app").scrollTop=0}
+{const u=$("#aiu");if(u)u.onclick=()=>{try{const o=JSON.parse(S.aiUndo.snap);Object.assign(m,o);S.aiUndo=null;m.updated=Date.now();save();edit();toast("Organização desfeita.")}catch(e){$("#ais").textContent="Não consegui desfazer."}}}
+$("#tid").onclick=()=>{if(S.aib)return;sv();const snap=JSON.stringify({title:m.title,titleAuto:m.titleAuto,passage:m.passage,intro:m.intro,conclusion:m.conclusion,points:m.points,status:m.status});let mv=0,dp=0;
+m.points.forEach(p=>{const r=tidyPoint(p);mv+=r.moved;dp+=r.dup;if(r.moved||r.dup)p.blocks=undefined});
+if(!mv&&!dp){$("#ais").textContent="Nada para ajustar: a ordem e as repetições já estão certas.";return}
+S.aiUndo={id:m.id,snap};m.updated=Date.now();save();edit();toast((mv?mv+" versículo(s) colocado(s) antes da explicação":"")+(mv&&dp?" · ":"")+(dp?dp+" repetição(ões) removida(s)":"")+". Dá para desfazer.")};
+$("#vf").onclick=async()=>{if(S.aib)return;sv();const need=[];m.points.forEach(p=>p.refs.forEach(r=>{if(r.ref&&!r.text)need.push(r)}));if(!need.length){$("#ais").textContent="Todos os versículos já têm texto.";return}
+S.aib=1;let ok=0,chk=0,fail=null;const lot=PLAT&&!PLAT.getKey()?40:5;
+for(let i=0;i<need.length;i+=lot){const part=need.slice(i,i+lot);$("#ais").textContent="Buscando textos… "+Math.min(i+lot,need.length)+"/"+need.length;
+try{const r=await ai(`Forneça o texto COMPLETO de cada passagem bíblica, na versão ${m.version}, em português, sem resumir nem cortar versículos. Reproduza SOMENTE o texto literal e original dessa versão, sem parafrasear nem inventar. Se não tiver certeza absoluta da redação literal, deixe text vazio e check=true. Se a passagem tiver vários versículos, inclua todos, na ordem, com a numeração apenas se ela fizer parte da edição. Responda SOMENTE JSON, sem texto antes ou depois e sem markdown: [{"ref":"","text":"","check":false}]. Passagens: ${JSON.stringify(part.map(x=>x.ref))}`);
+const list=(Array.isArray(r)?r:arr(r&&(r.items||r.passages||r.result))).filter(y=>y&&typeof y=="object");
+part.forEach((x,k)=>{const f=list.find(y=>nz(y.ref)==nz(x.ref))||(list.length==part.length?list[k]:null),txt=f?str(f.text).trim():"";if(txt){x.text=txt;x.check=!!f.check;x.version=m.version;ok++;if(x.check)chk++}})}
+catch(e){fail=e;break}}
+S.aib=0;m.points.forEach(p=>{if(p.blocks)p.blocks.forEach(b=>{if(b.k=="v"&&!b.text){const f=p.refs.find(r=>r.ref==b.ref);if(f&&f.text){b.text=f.text;b.version=f.version;b.check=f.check}}})});
+if(ok){m.updated=Date.now();save();edit();toast(ok+" versículo(s) preenchido(s)"+(chk?" · "+chk+" para conferir":"")+(ok<need.length?" · "+(need.length-ok)+" sem texto (a IA não teve certeza)":""));return}
+$("#ais").textContent=fail&&fail.pt?fail.pt:fail&&fail.message=="indisponivel"?"IA indisponível nesta visualização.":fail&&fail.message=="timeout"?"A IA demorou demais. Tente de novo.":"A IA não teve certeza de nenhum texto. Cole ou digite manualmente."};
+$("#ai").onclick=async()=>{if(S.aib)return;sv();const t=m.notes.trim();if(!t){$("#ais").textContent="Escreva o material primeiro.";return}
+if(t.length>30000){$("#ais").textContent="Material muito longo (mais de 30 mil caracteres). Divida em partes e organize uma de cada vez.";return}
+S.aib=1;$("#ais").textContent="Organizando… pode levar alguns minutos";
+const gd=(m.guide||"").trim().slice(0,3000);const prompt=`Você prepara a mensagem de um pregador para ser LIDA NO PÚLPITO, em português. O objetivo é clareza instantânea: nada de blocos de texto. Preserve o sentido, a ênfase, os exemplos e as aplicações do pregador; não escreva uma pregação genérica nem invente conteúdo, autores ou citações.
+TÍTULO DA MENSAGEM: (a) se o usuário definiu um título, use-o exatamente; (b) senão, se o material contém um título (primeira linha, "Título:", cabeçalho, nome do estudo), copie-o EXATAMENTE como está, sem reescrever nem trocar; (c) só se não houver nenhum título no material, crie um. TÍTULOS DOS PONTOS: se o material já tem tópicos/seções com títulos, mantenha-os fiéis (mesma redação, sem a numeração) e na mesma ordem; só crie título quando não houver.
+TÍTULO DEFINIDO PELO USUÁRIO: ${(m.title&&!m.titleAuto)?m.title:"(nenhum)"}
+REGRAS DE FORMATO por ponto: (1) title: fiel ao material quando existir; senão curto e específico, nunca "Ponto 1". (2) dev: introdução curta do ponto, no máximo 3 frases curtas (cerca de 40 palavras), sem parágrafo longo. Cada frase em sua própria linha (separe as frases com quebra de linha simples); se houver ideias diferentes, separe os grupos de ideias com uma linha em branco. (3) subs: todo o restante do conteúdo transformado em afirmações-chave curtas, uma ideia por item, no máximo ~14 palavras cada, de 3 a 6 itens; cada item é UMA ideia: se a ideia tem 2 ou 3 frases curtas relacionadas (ex.: "Olhe para dentro de si." e "Seja fiel a quem você realmente é."), mantenha todas no MESMO item, separadas por quebra de linha, nunca em itens diferentes; ideias diferentes ficam em itens diferentes; nunca duas ideias no mesmo item. Se o material for extenso, divida em mais pontos (4 a 7) em vez de alongar um ponto. (4) refs: cada versículo citado com texto COMPLETO na versão ${m.version||"ARC"} (nunca só a referência, nunca metade); se o texto do versículo (ou a versão, ex.: NVI, NAA) estiver no material, use-o exatamente como está e coloque em version a versão indicada no material (ou deixe version vazio se o material não indicar a versão; nunca escreva "texto colado"); se o texto NÃO estiver no material, só preencha se você souber com certeza absoluta a redação LITERAL e original da versão ${m.version||"ARC"}, sem parafrasear, resumir, aproximar de memória ou misturar versões; sem essa certeza, deixe text vazio e check=true (é melhor vazio do que inventado); "after" = quantos itens de subs vêm antes do versículo (0 = logo após dev); check=true se não tiver certeza da redação exata. (5) quotes: SOMENTE frases que estejam literalmente no material, copiadas exatamente como estão, com o autor indicado no material; é PROIBIDO inventar frases ou atribuí-las a teólogos/autores; se não houver nenhuma no material, quotes=[]. Se a autoria estiver incerta, author="verificar autoria". Citações, tips e refs têm "after" (nº de itens de subs que vêm antes dele; 0 = logo após dev): posicione cada um no MOMENTO exato da pregação em que deve ser lido, dito ou perguntado. (6) tips: [{text,after}] só orientações presentes no material, começando pelo verbo: "Perguntar: …", "Enfatizar: …", "Pausar", "Apelo: …". Nunca use a palavra "congregação". (7) transition: TODO ponto, exceto o último, termina com uma ponte FUNCIONAL, simples e direta, que ajude o pregador a passar para o próximo tópico: diga em poucas palavras o que acabou de ser visto e anuncie o tema do próximo (ex.: "Vimos que ... Agora vamos ver ..."). NÃO use frase de efeito, slogan, trocadilho ou frase de impacto. Use só ideias do material; se não houver, crie uma ponte mínima e neutra que leve ao título do próximo ponto. (8) O ÚLTIMO ponto deve ser sempre a CONCLUSÃO: se o material tem conclusão, apelo ou fechamento, use-o com title "Conclusão"; se o último tópico do material funciona como fechamento, reaproveite o conteúdo dele e use title "Conclusão: <título original>"; se não houver nada, crie uma conclusão mínima que retome a ideia central usando só ideias do material. A conclusão não tem transition. O campo "conclusion" fica sempre "". intro curta ou "" se faltar informação.
+REGRAS GERAIS: (a) NÃO PERCA CONTEÚDO: toda ideia, exemplo, história e aplicação do material deve aparecer; encurte a redação, nunca o conteúdo. (b) Se o material já traz pontos numerados ou seções, mantenha a mesma quantidade e ordem. (c) Versículos citados no meio do texto (ex.: "(Mc 4:40)") viram refs, posicionados onde o pregador os cita, e saem do texto corrido. (d) passage = passagem-base principal da mensagem (ex.: Marcos 4:35-41) se o material indicar; senão "". (e) Não repita o título do ponto dentro do dev. (f) Escreva do jeito que o pregador fala: direto, sem enfeite, sem jargão. (g) avisos: lista de frases curtas, em português, dizendo o que do DIRECIONAMENTO não foi possível atender (ex.: "Não encontrei a história do barco no material"); [] se tudo foi atendido ou se não houve direcionamento. (h) ORDEM DENTRO DO TÓPICO: o versículo vem ANTES da explicação dele. Coloque o versículo logo no começo do tópico ("after" 0) ou depois de UMA frase curta que o apresenta (ex.: "Vamos ler o que Jesus disse"); só DEPOIS do versículo vêm o contexto, a explicação e a aplicação. Nunca explique nem comente um versículo antes de ele aparecer. O mesmo vale para perguntas: a pergunta entra no momento em que deve ser feita, depois de o assunto ter sido apresentado. (i) NÃO REPITA: cada ideia, pergunta ou frase aparece UMA ÚNICA VEZ no tópico, contando título, dev, itens e lembretes. Se uma pergunta já está no título ou nos itens, NÃO a repita num lembrete "Perguntar:"; use tips só para orientações ou perguntas DIFERENTES das que já estão no texto. (j) Responda apenas com o JSON, sem nenhum texto antes ou depois e sem markdown.
+Responda SOMENTE JSON: {"title":"","passage":"","intro":"","conclusion":"","avisos":[],"points":[{"title":"","dev":"","subs":[],"refs":[{"ref":"","text":"","version":"","after":0,"check":false}],"quotes":[{"text":"","author":"","after":0}],"tips":[{"text":"","after":0,"nova":false}],"transition":""}]}${gd?`\nDIRECIONAMENTO DO PREGADOR (PRIORIDADE MÁXIMA: acima das regras de tamanho e de formato quando houver conflito):\n${gd}\nO pregador descreve de forma RESUMIDA e informal, não copia o trecho. Interprete a intenção: procure no MATERIAL a história, o exemplo, a ilustração ou a parte a que ele se refere, mesmo que as palavras sejam diferentes, e inclua esse conteúdo FIELMENTE na mensagem, no ponto onde ele faz mais sentido. Se ele pedir para NÃO excluir ou para INCLUIR algo, garanta que esteja presente, mesmo que o ponto fique maior. Se pedir mudança de estilo, quantidade ou tamanho, atenda. Se não achar no material algo que ele pediu, NÃO invente: registre isso em avisos.\nESTILO E DINÂMICA: se o direcionamento pedir uma pregação mais dinâmica, com mais perguntas, mais participação do povo, mais direta, mais firme ou mais corretiva, aplique isso SOMENTE nas tips (perguntas, pausas e convites de participação) e, se ele pedir, na transition. Nas tips você pode ACRESCENTAR e REFORMULAR, com o tom pedido (direto, confrontador, que gera reflexão e participação, sem ofender nem humilhar e sem mudar a doutrina); isso é uma EXCEÇÃO à regra (6): aqui você pode criar tips novas mesmo que não estejam no material. Cada tip começa por "Perguntar:", "Enfatizar:", "Pausar", "Convidar:" ou "Apelo:" e é posicionada no momento certo (after); marque "nova":true em toda tip que você criar ou reformular. É PROIBIDO mudar o CONTEÚDO da mensagem por causa do estilo: dev, subs, refs e quotes mantêm as mesmas ideias, a mesma doutrina, os mesmos exemplos e as mesmas palavras do material; não acrescente ideias novas, argumentos, versículos, histórias ou exemplos que não estejam no material. Se o tom pedido não puder ser feito sem alterar o conteúdo, mantenha o conteúdo e use só as perguntas e os convites.\n`:""}
+MATERIAL:
+${t}`;
+let r;try{r=await ai(prompt,2,300000)}catch(e){S.aib=0;$("#ais").textContent=e&&e.pt?e.pt:e&&e.message=="indisponivel"?"IA indisponível nesta visualização.":e&&e.message=="timeout"?"A IA demorou demais. Tente de novo ou divida o material.":"Não foi possível organizar agora. Seu conteúdo foi preservado.";return}
+S.aib=0;const built=buildPoints(r,t);
+if(!built.points.length){$("#ais").textContent="A IA não devolveu pontos utilizáveis. Seu conteúdo foi preservado. Tente de novo.";return}
+const has=m.points.some(p=>p.title||p.dev)||m.title||m.intro||m.conclusion;
+const apply=()=>{S.aiUndo={id:m.id,snap:JSON.stringify({title:m.title,titleAuto:m.titleAuto,passage:m.passage,intro:m.intro,conclusion:m.conclusion,points:m.points,status:m.status})};
+if(!(m.title&&!m.titleAuto)){const nt=str(r&&r.title).trim();if(nt){m.title=nt;m.titleAuto=true}}
+m.passage=str(r&&r.passage).trim()||m.passage;m.intro=str(r&&r.intro).trim();m.conclusion=str(r&&r.conclusion).trim();
+S.acc={};m.points=built.points;m.status="em revisão";m.updated=Date.now();save();closeM();edit();const av=arr(r&&r.avisos).map(x=>str(x).trim()).filter(Boolean).slice(0,6);
+toast(built.points.length+" pontos organizados"+(built.check?" · "+built.check+" versículo(s) para conferir":"")+(built.moved?" · "+built.moved+" versículo(s) colocado(s) antes da explicação":"")+(built.dup?" · "+built.dup+" repetição(ões) removida(s)":"")+(built.nova?" · "+built.nova+" pergunta(s)/interação(ões) nova(s) da IA":"")+(built.dropped?" · "+built.dropped+" citação(ões) removida(s) por não estar(em) no material":""));if(av.length)setTimeout(()=>modal(`<h3>Observações da IA</h3><p class="mut">Sobre o seu direcionamento:</p><ul>${av.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><button class="btn" onclick="closeM()">Entendi</button>`),400)};
+if(!has)return apply();
+modal(`<h3>Substituir conteúdo atual?</h3><p>A IA gerou <b>${built.points.length} pontos</b> e vai substituir título, introdução, conclusão e os <b>${m.points.length} pontos</b> atuais (incluindo edições manuais). Depois você pode desfazer.</p><div class="row"><button class="btn" id="ok">Substituir</button><button class="btn g" id="no">Manter o meu</button></div>`,()=>{$("#no").onclick=()=>{closeM();$("#ais").textContent="Mantido."};$("#ok").onclick=apply})}}
+/* ---------- modo de pregação ---------- */
+const fmt=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+let tick;
+function preach(rs){const m=M();if(!m.points.length){modal(`<p>Adicione ao menos um ponto antes de pregar.</p><button class="btn g" onclick="closeM()">OK</button>`);return}
+if(S.fsp)reqFS();S.inP=true;S.hc=false;if(!S.fsU)S.fs=CFG.fs||(innerWidth>=900?26:innerWidth>=600?22:19);$("#app").style.display="none";$("#nav").style.display="none";S.ed=false;S.pi=0;S.el=0;S.run=false;S.vo={};S.sp=[];S.tpP=false;S.lt=Date.now();if(rs&&rs.id==m.id){S.sp=Array.isArray(rs.sp)?rs.sp.map(x=>+x||0):[];S.tpP=!!rs.tp;S.pi=Math.max(0,Math.min(+rs.pi||0,m.points.length-1));const e0=rs.run?(+rs.el||0)+(Date.now()-rs.ts)/1000:(+rs.el||0);S.base=e0;S.el=e0;S.last=Date.now();S.run=!!rs.run;if(rs.run&&!rs.tp)S.sp[S.pi]=(S.sp[S.pi]||0)+(Date.now()-rs.ts)/1000}$("#pv").style.display="flex";document.body.style.overflow="hidden";render();clearInterval(tick);wake();
+tick=setInterval(()=>{if(S.run)S.el=(Date.now()-S.last)/1000+S.base;tacc();hud();S.tc=(S.tc||0)+1;if(S.tc%4==0)saveSess()},500)}
+const pct=()=>{const m=M();return m.minutes?S.el/(m.minutes*60):0};
+function topicPlan(m){const pts=m.points||[],n=pts.length,T=Math.round((+m.minutes||0)*60);if(!n||T<=0)return[];
+const W=t=>(String(t||"").match(/\S+/g)||[]).length;
+const load=p=>20+W(p.dev)+arr(p.subs).reduce((a,x)=>a+W(x),0)+arr(p.refs).reduce((a,r)=>a+8+Math.min(W(r.text),70)*.6,0)+arr(p.quotes).reduce((a,x)=>a+W(x.text)+4,0)+arr(p.tips).reduce((a,x)=>a+10+W(x.text)*.8,0)+W(p.transition)*.5;
+const L=pts.map(load),avg=L.reduce((a,b)=>a+b,0)/n,w=L.map(x=>Math.min(1.55,Math.max(.65,Math.sqrt(x/avg)))),sw=w.reduce((a,b)=>a+b,0),a=w.map(x=>Math.round(T*x/sw));a[n-1]+=T-a.reduce((x,y)=>x+y,0);return a}
+const planTxt=m=>{const p=topicPlan(m);return p.length?p.map((x,i)=>(i+1)+": "+fmt(x)).join(" · "):"defina o tempo da mensagem"};
+function tacc(){const n=Date.now();if(S.run&&!S.tpP&&S.lt)S.sp[S.pi]=(S.sp[S.pi]||0)+Math.max(0,(n-S.lt)/1000);S.lt=n}
+function hud(){const m=M();if(!m)return;const p=pct(),t=$("#tm");if(!t)return;
+$("#hr").textContent=new Date().toTimeString().slice(0,5);t.textContent=fmt(S.el);{const g=$("#tgt");if(g)g.textContent=fmt(S.el)}
+const c=$("#tc");c.classList.toggle("y",p>=.5);const al=m.minutes>0&&m.alertMin>0&&(m.minutes*60-S.el)<=m.alertMin*60;c.classList.toggle("red",al);
+{const tt=$("#tt");if(tt){const pl=topicPlan(m),i=S.pi,a=pl[i];tt.style.display=a?"":"none";if(a){const rem=a-(S.sp[i]||0),r=Math.ceil(rem);$("#tv").textContent=(r<0?"-":"")+fmt(Math.abs(r));tt.classList.toggle("warn",rem<=30&&rem>0);tt.classList.toggle("over",rem<=0);tt.classList.toggle("paused",!!S.tpP);$("#tsb").textContent=S.tpP?"❚❚ pausado":"de "+fmt(a)}}}
+$("#pv").classList.toggle("crit",al&&S.run);{const g=$("#tg");if(g)g.classList.toggle("red",al)};$("#pbtn").textContent=S.run?"❚❚":"▶︎"}
+const LB={text:"Texto",li:"Item",q:"Citação",tip:"Pergunta/lembrete",br:"Ponte",v:"Versículo"};
+const toBlocks=(p,nx)=>{const B=[],rich=(key,plain)=>{const r=p.rich&&p.rich[key];return r&&r.t===plain?r.h:null},cl=a=>Math.min(+a||0,p.subs.length),ver=M()?M().version:"ARC";
+grp(p.dev).forEach((g,gi)=>{const t=g.join("\n");B.push({k:"text",t,h:rich("d"+gi,t)})});
+const at=q=>{p.refs.filter(r=>r.ref||r.text).forEach(r=>{if(cl(r.after)==q)B.push({k:"v",ref:r.ref,text:r.text,version:cleanV(r.version),check:!!r.check})});
+p.quotes.forEach((x,j)=>{if(x.text&&cl(x.after)==q)B.push({k:"q",t:x.text,h:rich("q"+j,x.text),author:x.author||""})});
+p.tips.forEach((x,j)=>{if(!x.text||cl(x.after)!=q)return;const t=sents(x.text.replace(/\s*à congregação/i,"")).join("\n");B.push({k:"tip",t,h:rich("k"+j,t)})})};
+at(0);p.subs.forEach((x,j)=>{const t=sents(x).join("\n");B.push({k:"li",t,h:rich("s"+j,t)});at(j+1)});
+const nt=p.transition||(nx?"A seguir: "+nx.title:"");if(nt){const t=sents(nt).join("\n");B.push({k:"br",t,h:rich("r",t)})}return B};
+const toLegacy=p=>{const L={dev:[],subs:[],quotes:[],tips:[],refs:[],tr:""};let li=false;
+(p.blocks||[]).forEach(b=>{const a=L.subs.length;if(b.k=="text"){if(li)L.subs.push(b.t);else L.dev.push(b.t)}else if(b.k=="li"){li=true;L.subs.push(b.t)}else if(b.k=="q")L.quotes.push({text:b.t,author:b.author||"",after:a});else if(b.k=="tip")L.tips.push({text:b.t,after:a});else if(b.k=="v")L.refs.push({ref:b.ref||"",text:b.text||"",version:b.version||"",check:!!b.check,after:a});else if(b.k=="br")L.tr=b.t});
+p.dev=L.dev.join("\n\n");p.subs=L.subs;p.quotes=L.quotes;p.tips=L.tips;p.refs=L.refs;p.transition=L.tr};
+const rl=p=>(p.blocks||toBlocks(p)).filter(b=>b.k=="v");
+function sheet(){const m=M(),p=m.points[S.pi],rs=rl(p),el=$("#vs");
+if(!rs.length){el.className="vs";el.innerHTML='<small>VERSÍCULOS</small><div class="mut">Sem versículos neste ponto</div>';return}
+S.sel=Math.max(0,Math.min(+S.sel||0,rs.length-1));const r=rs[S.sel];el.className="vs"+(S.sh?" open":"");
+el.innerHTML=`<div class="hdl"></div><button class="vh" id="vt"><div><small>VERSÍCULOS</small><div class="vr">${IC("book")} ${esc(r.ref)} ${cleanV(r.version)?`<span class="tag">${esc(cleanV(r.version))}</span>`:""}</div></div><span>${S.sh?"⌄":"⌃"}</span></button>${S.sh?rs.map((x,i)=>`<div class="vb${i==S.sel?" on":""}" data-s="${i}"><b>${esc(x.ref)}</b> ${cleanV(x.version)?`<span class="tag">${esc(cleanV(x.version))}</span>`:""}${x.check?' <span class="tag">verificar texto</span>':""}<p>${esc(x.text||"Texto não preenchido.")}</p></div>`).join(""):""}`;
+$("#vt").onclick=()=>{S.sh=!S.sh;sheet()};const hd=el.querySelector(".hdl");if(hd)hd.onclick=()=>{S.sh=!S.sh;sheet()};
+{let ty=null,st=0;el.ontouchstart=e=>{if(e.touches.length!=1){ty=null;return}ty=e.touches[0].clientY;st=el.scrollTop};
+el.ontouchend=e=>{if(ty===null)return;const dy=e.changedTouches[0].clientY-ty,t0=st;ty=null;if(dy<-35&&!S.sh){S.sh=true;sheet()}else if(dy>35&&S.sh&&t0<=0&&el.scrollTop<=0){S.sh=false;sheet()}};
+el.ontouchcancel=()=>{ty=null}}el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{S.sel=+b.dataset.s;sheet()})}
+function render(keep){const m=M(),i=S.pi,p=m.points[i],n=m.points.length,nx=m.points[i+1];const sc=keep&&$("#body")?$("#body").scrollTop:0;
+const B=S.ed?S.wb:(p.blocks||toBlocks(p,nx));let vi=0;
+const bh=b=>b.h||lnsOf(b.t);
+const wr=(b,bi,inner)=>`<div class="bw"><div class="bc" contenteditable="false"><span class="mut">${LB[b.k]}</span><button data-m="up" data-i="${bi}">↑</button><button data-m="dn" data-i="${bi}">↓</button><button data-m="del" data-i="${bi}">✕</button></div>${inner}</div>`;
+const one=(b,bi)=>{const e=`data-bi="${bi}"`;
+if(b.k=="text")return wr(b,bi,`<p class="dev" ${e}>${bh(b)}</p>`);
+if(b.k=="li")return wr(b,bi,`<div class="li" ${e}>${bh(b)}</div>`);
+if(b.k=="q")return wr(b,bi,`<div class="q">“<span ${e}>${b.h||mk(b.t)}</span>”<small>— <span data-ba="${bi}">${esc(b.author||"Autor desconhecido")}</span></small></div>`);
+if(b.k=="tip")return wr(b,bi,`<div class="rm" ${e}>${bh(b)}</div>`);
+if(b.k=="br")return wr(b,bi,`<div class="tr"><small>PONTE PARA O PRÓXIMO PONTO</small><div ${e}>${bh(b)}</div></div>`);
+{const inl=CFG.vmode=="inline",ver=cleanV(b.version),key=S.pi+":"+bi,open=!!(inl&&S.vo&&S.vo[key]);
+return wr(b,bi,`<div class="vrow"><button class="rf${open?" on":""}" data-ri="${vi++}" data-vb="${bi}" data-k="${key}" aria-expanded="${open?"true":"false"}">${IC("book")} ${esc(b.ref||"Versículo")}${ver?" · "+esc(ver):""}</button></div>${inl?`<div class="vin${open?" open":""}"><small>${esc(b.ref||"")}${ver?" · "+esc(ver):""}${b.check?" · verificar texto":""}</small>${esc(b.text||"Texto não preenchido.")}</div>`:""}`)}};
+$("#pv").style.setProperty("--fs",S.fs+"px");$("#pv").classList.toggle("ed",!!S.ed);$("#pv").classList.toggle("hc",!!S.hc);$("#pv").classList.toggle("light",CFG.theme=="light");$("#pv").classList.toggle("inl",CFG.vmode=="inline");$("#pv").classList.toggle("nofs",!(document.fullscreenEnabled||document.webkitFullscreenEnabled));
+$("#pv").innerHTML=`<div class="lab">${IC("alert")} TEMPO CRÍTICO</div><button id="tg" aria-label="Mostrar ou ocultar controles">${IC("timer")} <span id="tgt">00:00</span></button>
+<div class="hd"><button class="ib" id="x" aria-label="Sair">←</button><div class="clk"><small>${IC("clock")} <span class="lf">Hora atual</span><span class="ls">Hora</span></small><b id="hr">--:--</b></div>
+<div class="clk t" id="tc"><small>${IC("timer")} <span class="lf">Tempo de mensagem</span><span class="ls">Tempo</span></small><b id="tm">00:00</b><button id="pbtn" aria-label="Iniciar ou pausar">▶︎</button></div>
+<div class="clk tp" aria-label="Tópico ${i+1} de ${n}"><small>Tópico</small><b>${i+1}/${n}</b></div>${CFG.tptimer===false?"":`<div class="clk tt" id="tt" role="button" tabindex="0" aria-label="Cronômetro do tópico (toque para pausar)"><small>No tópico</small><b id="tv">--:--</b><span class="tsub" id="tsb"></span></div>`}<button class="ib" id="fsb" aria-label="Tela cheia">${document.fullscreenElement||document.webkitFullscreenElement?"⤡":"⛶"}</button><button class="ib" id="gr" aria-label="Ajustes">⚙︎</button></div>
+<div class="nav"><button class="na${i==0?" off":""}" id="up" aria-label="Tópico anterior"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><span class="nc">${i+1}/${n}</span><button class="nx" id="nx">${nx?`<span>Próximo:</span> ${esc(nx.title)}`:'<span>Último tópico</span>'}</button><button class="na${i==n-1?" off":""}" id="dn" aria-label="Próximo tópico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+<div id="body">${i==0?`<div class="st">${esc(m.title)}</div>`:""}
+<h2 class="ptt">${i+1}. <span data-ek="t">${esc(S.ed?S.wt:p.title)}</span></h2>
+${i==0&&m.intro?sents(m.intro).map(t=>`<p class="dev">${esc(t)}</p>`).join(""):""}
+${B.map(one).join("")}
+${i==n-1&&m.conclusion?sents(m.conclusion).map(t=>`<p class="dev">${esc(t)}</p>`).join(""):""}</div>
+
+<div class="vs" id="vs"></div>`;
+if(!keep){S.sel=0;S.sh=false}sheet();
+$("#pv").onclick=e=>{if(!S.sh)return;if(e.composedPath().some(n=>n.id=="vs"||(n.dataset&&n.dataset.ri!=null)))return;S.sh=false;sheet()};
+const go=d=>{if(S.ed)return;const j=S.pi+d;if(j<0||j>=n)return;tacc();S.pi=j;render();hud();const b2=$("#body");if(b2&&b2.animate)b2.animate([{transform:`translateX(${d*36}px)`,opacity:.2},{transform:"none",opacity:1}],{duration:200,easing:"ease-out"})};
+$("#up").onclick=()=>go(-1);$("#dn").onclick=()=>go(1);$("#nx").onclick=()=>go(1);
+$("#x").onclick=exitP;$("#tg").onclick=()=>{S.hc=!S.hc;$("#pv").classList.toggle("hc",S.hc)};
+$("#fsb").onclick=toggleFS;{const t=$("#tt");if(t){const tg=()=>{const m=M();if(!(m.minutes>0)){toast("Defina o tempo da mensagem em Ajustes.");return}tacc();S.tpP=!S.tpP;hud()};t.onclick=tg;t.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();tg()}}}}
+$("#pbtn").onclick=()=>{tacc();if(S.run){S.run=false}else{S.base=S.el;S.last=Date.now();S.run=true}hud()};
+$("#gr").onclick=()=>modal(`<div class="mh"><h3>Ajustes</h3><button id="mx" aria-label="Fechar">✕</button></div><button class="btn g" id="vm" style="display:block;margin:0 0 8px">Versículos: ${CFG.vmode=="inline"?"Abaixo da referência":"Aba embaixo"}</button><button class="btn g" id="tpt" style="display:block;margin:0 0 6px">Cronômetro do tópico: ${CFG.tptimer===false?"Oculto":"Ligado"}</button><p class="mut" id="plan" style="margin:0 0 10px;font-size:13px">Tempo por tópico: ${planTxt(m)}</p><button class="btn g" id="ed1" style="display:block;margin:0 0 8px">${IC("pencil")} Editar este tópico</button><button class="btn g" id="hc1" style="display:block;margin:0 0 12px">Ocultar controles (toque no ⏱ para voltar)</button><button class="btn g" id="fsp" style="display:block;margin:0 0 8px">Iniciar em tela cheia: ${S.fsp?"Sim":"Não"}</button><button class="btn g" id="tpd" style="display:block;margin:0 0 8px">Trocar tópico com o trackpad: ${CFG.tpad===false?"Desligado":"Ligado"}</button><button class="btn g" id="dl1" style="display:block;margin:0 0 8px">Baixar esta pregação (HTML)</button><button class="btn g" id="th1" style="display:block;margin:0 0 12px">Tema da pregação: ${CFG.theme=="light"?"Claro":"Escuro"}</button><label>Tamanho do texto</label><div class="row"><button class="btn g" id="fm">A−</button><button class="btn g" id="fp">A+</button></div><label>Tempo da mensagem (min)</label><input id="tmin" type="number" min="0" value="${m.minutes||""}"><label>Alerta vermelho quando faltarem (min · 0 = sem alerta)</label><input id="amin2" type="number" min="0" value="${m.alertMin??5}"><label>Cronômetro</label><button class="btn d" id="rs">Reiniciar cronômetro</button><button class="btn" style="margin-top:14px;display:block;width:100%" id="no">Salvar</button>`,()=>{$("#mx").onclick=closeM;$("#tpt").onclick=()=>{CFG.tptimer=CFG.tptimer===false;saveC();$("#tpt").textContent="Cronômetro do tópico: "+(CFG.tptimer===false?"Oculto":"Ligado");render(true);hud()};$("#vm").onclick=()=>{CFG.vmode=CFG.vmode=="inline"?"sheet":"inline";S.sh=false;saveC();$("#vm").textContent="Versículos: "+(CFG.vmode=="inline"?"Abaixo da referência":"Aba embaixo");render(true)};$("#dl1").onclick=()=>exportOne(M().id);$("#tpd").onclick=()=>{CFG.tpad=CFG.tpad===false;saveC();$("#tpd").textContent="Trocar tópico com o trackpad: "+(CFG.tpad===false?"Desligado":"Ligado")};$("#th1").onclick=()=>{CFG.theme=CFG.theme=="light"?"dark":"light";saveC();$("#pv").classList.toggle("light",CFG.theme=="light");$("#th1").textContent="Tema da pregação: "+(CFG.theme=="light"?"Claro":"Escuro")};$("#hc1").onclick=()=>{closeM();S.hc=true;$("#pv").classList.add("hc")};$("#ed1").onclick=()=>{closeM();enterEdit()};$("#no").onclick=()=>{const mm=M();mm.minutes=+$("#tmin").value||0;mm.alertMin=$("#amin2").value===""?5:Math.max(0,+$("#amin2").value);save();hud();closeM()};$("#fsp").onclick=()=>{S.fsp=!S.fsp;try{localStorage.setItem("pulpito_fsp",S.fsp?"1":"0")}catch(e){}$("#fsp").textContent="Iniciar em tela cheia: "+(S.fsp?"Sim":"Não")};$("#amin2").onchange=e=>{M().alertMin=Math.max(0,+e.target.value||0);save();hud()};$("#tmin").onchange=e=>{M().minutes=+e.target.value||0;save();hud();{const pe=$("#plan");if(pe)pe.textContent="Tempo por tópico: "+planTxt(M())}};$("#fm").onclick=()=>{S.fsU=1;S.fs=Math.max(14,S.fs-1);$("#pv").style.setProperty("--fs",S.fs+"px")};$("#fp").onclick=()=>{S.fsU=1;S.fs=Math.min(44,S.fs+1);$("#pv").style.setProperty("--fs",S.fs+"px")};
+$("#rs").onclick=()=>modal(`<p>Reiniciar o cronômetro?</p><div class="row"><button class="btn d" id="ok">Reiniciar</button><button class="btn g" id="no2">Cancelar</button></div>`,()=>{$("#no2").onclick=closeM;$("#ok").onclick=()=>{S.run=false;S.el=0;S.sp=[];S.lt=Date.now();closeM();hud()}})});
+document.querySelectorAll("[data-ri]").forEach(b=>b.onclick=e=>{e.stopPropagation();if(S.ed){editVerse(+b.dataset.vb);return}
+if(CFG.vmode=="inline"){const k=b.dataset.k,bw=b.closest(".bw"),v=bw&&bw.querySelector(".vin");if(v){S.vo=S.vo||{};S.vo[k]=!S.vo[k];v.classList.toggle("open",!!S.vo[k]);b.classList.toggle("on",!!S.vo[k]);b.setAttribute("aria-expanded",S.vo[k]?"true":"false")}return}
+S.sel=+b.dataset.ri;S.sh=true;sheet()});
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>blockOp(b.dataset.m,+b.dataset.i));
+let x0=null,y0=0;const bd=$("#body");bd.ontouchstart=e=>{if(e.touches.length>1){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY};
+bd.ontouchend=e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(String(getSelection()).length)return;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6)go(dx<0?1:-1)};
+bd.ontouchcancel=()=>{x0=null};
+if(keep)bd.scrollTop=sc;if(S.ed)editUI();hud()}
+const grp=t=>String(t||"").split(/\n\s*\n/).map(g=>sents(g)).filter(a=>a.length);
+const SAN=n=>{let o="";n.childNodes.forEach(c=>{if(c.nodeType==3){o+=esc(c.textContent)}else if(c.nodeType==1){const t=c.tagName.toLowerCase(),i=SAN(c);
+if(t=="b"||t=="strong")o+="<b>"+i+"</b>";else if(t=="i"||t=="em")o+="<i>"+i+"</i>";else if(t=="u")o+="<u>"+i+"</u>";else if(t=="br")o+="<br>";
+else if(t=="font"||t=="span"){const col=t=="font"?c.getAttribute("color"):c.style.color;const ok=col&&/^(#[0-9a-f]{3,8}|rgb\([\d,\s.]+\)|[a-z]+)$/i.test(col);const ln=t=="span"&&c.classList.contains("ln");let h=i;if(t=="span"&&/^(bold|[6-9]00)$/.test(c.style.fontWeight))h="<b>"+h+"</b>";if(ok)h=`<span style="color:${col}">${h}</span>`;o+=ln?`<span class="ln">${h}</span>`:h}
+else if(t=="div"||t=="p"||t=="li"){o+=`<span class="ln">${i}</span>`}else o+=i}});return o};
+const mk=t=>esc(t).replace(/\{(#[0-9a-f]{3,6})\|(.+?)\}/gi,'<span style="color:$1">$2</span>').replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*(?!\*)(.+?)\*(?!\*)/g,"$1<i>$2</i>");
+const lnsOf=t=>(/\*|\{#/.test(t)?String(t||"").split("\n").map(x=>x.trim()).filter(Boolean):sents(t)).map(l=>`<span class="ln">${mk(l)}</span>`).join("");
+const hx=c=>{c=String(c||"");const m=c.match(/\d+/g);return /^#/.test(c)?c:(m&&m.length>=3?"#"+m.slice(0,3).map(x=>(+x).toString(16).padStart(2,"0")).join(""):"")};
+function h2m(h){const d=document.createElement("div");d.innerHTML=h;const w=n=>{let o="";n.childNodes.forEach(c=>{if(c.nodeType==3)o+=c.textContent;else if(c.nodeType==1){const t=c.tagName.toLowerCase(),i=w(c);
+if(t=="b"||t=="strong")o+="**"+i+"**";else if(t=="i"||t=="em")o+="*"+i+"*";else if(t=="br")o+="\n";
+else if(t=="span"||t=="font"){const col=hx(t=="font"?c.getAttribute("color"):c.style.color);let r=col?`{${col}|${i}}`:i;if(c.classList&&c.classList.contains("ln"))r=(o&&!o.endsWith("\n")?"\n":"")+r;o+=r}else o+=i}});return o};return w(d).trim()}
+function editUI(){}function blockOp(){}function editVerse(){}
+const grow=t=>{t.style.height="auto";t.style.height=(t.scrollHeight+4)+"px"};
+function enterEdit(){const m=M(),p=m.points[S.pi],nx=m.points[S.pi+1];
+S.wb=JSON.parse(JSON.stringify(p.blocks||toBlocks(p,nx))).map(b=>{if(b.h){b.t=h2m(b.h);b.h=null}return b});S.wt=p.title;S.fb=null;S.fe=null;S.fsel=null;S.ap=null;S.un=[];S.dirty=0;S.cx=0;S.ed=true;S.sh=false;
+const el=document.createElement("div");el.id="ed";el.className=CFG.theme=="light"?"light":"";document.body.appendChild(el);
+el.addEventListener("input",e=>{const t=e.target;if(t.id=="et"){S.wt=t.value;S.dirty=1;return}const c=t.closest(".ec");if(!c||!t.dataset.f)return;S.dirty=1;S.fsel=null;const b=S.wb[+c.dataset.i];b[t.dataset.f]=t.value;const pw=c.querySelector(".pw");if(pw)pw.innerHTML=/\*|\{#/.test(t.value)?lnsOf(t.value):"";if(b.k=="v"&&t.dataset.f=="text")b.check=false;if(t.tagName=="TEXTAREA")grow(t)});
+el.addEventListener("focusin",e=>{const t=e.target,c=t.closest&&t.closest(".ec");if(c){if(S.fsel&&S.fsel.el!==t)S.fsel=null;S.fb=+c.dataset.i;if(t.tagName=="TEXTAREA")S.fe=t;el.querySelectorAll(".ec").forEach(x=>x.classList.toggle("sel",x===c))}});
+el.addEventListener("mousedown",e=>{if(e.target.closest(".ef button"))e.preventDefault()});el.addEventListener("pointerdown",e=>{if(e.target.closest(".ef button"))e.preventDefault()});
+const rec=()=>{const t=document.activeElement;if(t&&t.tagName=="TEXTAREA"&&el.contains(t)&&t.selectionStart!=t.selectionEnd)S.fsel={el:t,a:t.selectionStart,b:t.selectionEnd}};S.rec=rec;document.addEventListener("selectionchange",rec);["select","keyup","pointerup","touchend","mouseup"].forEach(v=>el.addEventListener(v,rec));
+el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id=="ecx"){if(S.dirty&&!S.cx){S.cx=1;b.textContent="Descartar?";setTimeout(()=>{S.cx=0;const x=$("#ecx");if(x)x.textContent="Cancelar"},3000);return}eClose();return}if(b.dataset.u){eUndo();return}if(b.dataset.vf){eVerse(+b.closest(".ec").dataset.i);return}if(b.id=="esv"){eSave();return}
+if(b.dataset.fm){eFmt(b.dataset.fm,b.dataset.col);return}if(b.dataset.sl){S.ap=b.dataset.sl=="x"?null:+b.dataset.sl;eRender();return}if(b.dataset.add){eAdd(b.dataset.add);return}if(b.dataset.o){eOp(b.dataset.o,+b.closest(".ec").dataset.i)}});
+eRender()}
+const SLT=[["text","Texto"],["li","Item"],["q","Citação"],["tip","Pergunta"],["v","Versículo"],["br","Ponte"]];
+const slot=i=>S.ap===i?`<div class="sl">${SLT.map(([k,l])=>`<button data-add="${k}">${l}</button>`).join("")}<button data-sl="x" aria-label="Fechar">✕</button></div>`:`<div class="sl"><button class="pl" data-sl="${i}" aria-label="Adicionar bloco aqui">+</button></div>`;
+function eRender(){const el=$("#ed"),old=el.querySelector(".eb"),sy=old?old.scrollTop:0;
+const blk=(b,i)=>{const t=(f,ph)=>`<textarea data-f="${f}" placeholder="${ph}">${esc(b[f]||"")}</textarea>`+(f=="t"?`<div class="pw">${/\*|\{#/.test(b.t||"")?lnsOf(b.t):""}</div>`:"");
+const inner=b.k=="v"?`<input data-f="ref" placeholder="Referência (ex.: João 3:16)" value="${esc(b.ref||"")}"><input data-f="version" placeholder="Tradução (ex.: NVI)" value="${esc(b.version||"")}">${t("text","Texto completo do versículo")}<button class="btn g" data-vf="1" style="margin-top:8px">Preencher texto com IA</button>`:b.k=="q"?`${t("t","Texto da citação")}<input data-f="author" placeholder="Autor" value="${esc(b.author||"")}">`:t("t","Escreva aqui");
+return `<div class="ec${S.fb===i?" sel":""}" data-i="${i}"><div class="row"><b class="sp">${LB[b.k]}</b><button data-o="up" aria-label="Subir">↑</button><button data-o="dn" aria-label="Descer">↓</button><button data-o="del" aria-label="Excluir">✕</button></div>${inner}</div>`};
+el.innerHTML=`<div class="eh"><button class="btn g" id="ecx">Cancelar</button><b class="sp" style="text-align:center">Editar tópico ${S.pi+1}</b><button class="btn" id="esv">Salvar</button></div>
+<div class="ef"><button data-u="1" aria-label="Desfazer">↶ Desfazer</button><span class="mut" style="font-size:12px">Selecione o texto:</span><button data-fm="**"><b>B</b></button><button data-fm="*"><i>I</i></button>${["#f2c037","#ffffff","#ff5a5f","#4ade80","#60a5fa"].map(c=>`<button data-fm="c" data-col="${c}" style="color:${c}" aria-label="Cor">●</button>`).join("")}<button data-fm="x">Limpar</button></div>
+<div class="eb"><label>Título do tópico</label><input id="et" value="${esc(S.wt)}" style="font-size:19px;font-weight:700">
+${S.wb.map((b,i)=>slot(i)+blk(b,i)).join("")}${slot(S.wb.length)}</div>`;
+el.querySelector(".eb").scrollTop=sy;el.querySelectorAll("textarea").forEach(grow)}
+function snap(){S.un.push(JSON.stringify(S.wb));if(S.un.length>30)S.un.shift();S.dirty=1}
+function eUndo(){if(!S.un.length){toast("Nada para desfazer.");return}S.wb=JSON.parse(S.un.pop());S.fb=null;eRender()}
+async function eVerse(i){const b=S.wb[i];if(!b||!(b.ref||"").trim()){toast("Digite a referência primeiro (ex.: João 3:16).");return}toast("Buscando texto…");let sm;try{sm=await claude.use("sample")}catch(e){}if(!sm){toast("IA indisponível agora.");return}
+try{const r=await sm.json(`Forneça o texto COMPLETO da passagem bíblica ${b.ref}, na versão ${b.version||CFG.version||"ARC"}, em português, sem resumir nem cortar versículos. Reproduza SOMENTE o texto literal e original dessa versão, sem parafrasear nem inventar. Se não tiver certeza absoluta da redação literal, deixe text vazio e check=true. Responda SOMENTE JSON: {"text":"","check":false}`,{modelTier:"complex"});if(!S.ed||S.wb[i]!==b)return;if(r&&r.text){snap();b.text=r.text;b.check=!!r.check;toast(b.check?"Texto preenchido — confira a redação.":"Texto preenchido.");eRender()}else toast("Sem certeza da redação literal. Cole ou digite o texto.")}catch(e){toast(e&&e.pt||"Não foi possível buscar agora.")}}
+function eOp(op,i){snap();const w=S.wb;if(op=="del"){w.splice(i,1);S.fb=null}else{const j=op=="up"?i-1:i+1;if(j<0||j>=w.length)return;[w[i],w[j]]=[w[j],w[i]];S.fb=j}eRender()}
+function eAdd(k){snap();const w=S.wb,at=S.ap!=null?Math.min(S.ap,w.length):w.length;S.ap=null;w.splice(at,0,k=="v"?{k,ref:"",text:"",version:""}:{k,t:"",h:null,author:""});S.fb=at;eRender();
+const c=$("#ed").querySelector(`.ec[data-i="${at}"]`);if(c){const f=c.querySelector("input,textarea");if(f)f.focus();c.scrollIntoView({block:"center"})}}
+function eFmt(k,col){const ed=$("#ed");let t=S.fe,a,b,whole=false;
+if(t&&t.isConnected&&t.selectionStart!=t.selectionEnd){a=t.selectionStart;b=t.selectionEnd}
+else if(S.fsel&&S.fsel.el.isConnected&&S.fsel.a!=S.fsel.b){t=S.fsel.el;a=S.fsel.a;b=S.fsel.b}
+else{if(!t||!t.isConnected)t=ed.querySelector(".ec.sel textarea");if(!t){toast("Toque dentro de um bloco de texto primeiro.");return}a=0;b=t.value.length;whole=true}
+if(t.dataset.f!="t"){toast("O texto do versículo não usa formatação.");return}
+if(a==b){toast("Esse bloco está vazio.");return}
+snap();
+const strip=l=>l.replace(/\{#[0-9a-f]{3,6}\|([\s\S]*?)\}/gi,"$1").replace(/\*\*(.+?)\*\*/g,"$1").replace(/\*(.+?)\*/g,"$1");
+const fm=l=>{if(k=="x")return strip(l);if(k=="c")return `{${col}|${strip(l)}}`;const re=k=="**"?/^\*\*([\s\S]+)\*\*$/:/^\*(?!\*)([\s\S]+)\*$/;return re.test(l)?l.replace(re,"$1"):k+l+k};
+const out=t.value.slice(a,b).split("\n").map(l=>{const m=l.match(/^(\s*)([\s\S]*?)(\s*)$/);return m[2]?m[1]+fm(m[2])+m[3]:l}).join("\n");
+t.value=t.value.slice(0,a)+out+t.value.slice(b);
+try{t.focus({preventScroll:true});t.setSelectionRange(a,a+out.length)}catch(e){}
+S.fsel={el:t,a:a,b:a+out.length};t.dispatchEvent(new Event("input",{bubbles:true}));
+if(whole)toast("Aplicado no bloco inteiro. Para só algumas palavras, selecione-as antes.")}
+function eClose(){document.removeEventListener("selectionchange",S.rec);S.ed=false;const e=$("#ed");if(e)e.remove()}
+function eSave(){try{const m=M(),p=m.points[S.pi];p.title=(S.wt||"").trim()||p.title;p.blocks=S.wb.filter(b=>b.k=="v"?(b.ref||b.text):(b.t&&b.t.trim())).map(b=>({...b,h:null}));toLegacy(p);m.updated=Date.now();save()}catch(e){console.error(e)}eClose();render(true)}
+let wA=0,wV=0,wDir=0,wLast=0,wMin=1e9,wMax=0,wHold=0,wCd=0,wT=null;
+$("#pv").addEventListener("wheel",e=>{if(CFG.tpad===false||!S.inP||S.ed||$("#modal").style.display=="flex"||e.ctrlKey)return;if(e.target.closest&&e.target.closest(".vs"))return;
+const dx=e.deltaX,dy=e.deltaY,ax=Math.abs(dx),now=performance.now();
+clearTimeout(wT);wT=setTimeout(()=>{wA=0;wV=0;wHold=0;wLast=0;wMin=1e9;wMax=0},120);
+if(now<wCd){wLast=ax;if(ax>=wMax){wMax=ax;wMin=ax}else wMin=Math.min(wMin,ax);return}
+if(wHold){if(ax>=wMax){wMax=ax;wMin=ax}else wMin=Math.min(wMin,ax);const flip=dx&&Math.sign(dx)!==Math.sign(wDir)&&ax>6,rise=ax>wMin+12;wLast=ax;if(!(flip||rise))return;wHold=0;wA=0;wV=0;wLast=0}
+if(dx&&wA&&Math.sign(dx)!==Math.sign(wA)){wA=0;wV=0;wLast=0}
+const w=ax>=wLast?1:.25;wA+=dx*w;wV+=dy*w;wLast=ax;
+if(Math.abs(wA)>26&&Math.abs(wA)>Math.abs(wV)*1.2){wDir=wA;wHold=1;wMin=ax;wMax=ax;wCd=now+200;if(wA<0)$("#up").click();else $("#dn").click();wA=0;wV=0}},{passive:true});
+async function exportOne(id){const m=S.msgs.find(x=>x.id==id);if(!m)return;
+try{const doc=new DOMParser().parseFromString(SRC,"text/html");let main=null;doc.querySelectorAll("script").forEach(x=>{if(x.textContent.includes("function preach("))main=x;else x.remove()});
+if(!main)throw 0;doc.querySelectorAll('base,meta[http-equiv],link[rel="manifest"],link[rel="icon"],link[rel="apple-touch-icon"]').forEach(x=>x.remove());
+const key="s"+String(m.id).replace(/\W/g,"").slice(0,12);main.textContent=main.textContent.replace(/"pulpito/g,'"'+key+'_p');
+const pre=doc.createElement("script");pre.textContent="window.__ONE="+JSON.stringify({m,c:CFG}).replace(/</g,"\\u003c")+";";main.parentNode.insertBefore(pre,main);
+const ns=doc.createElement("noscript");ns.innerHTML='<div style="font:18px/1.5 -apple-system,system-ui,sans-serif;padding:28px;color:#fff;background:#000;min-height:100vh"><b style="color:#f2c037">Abra este arquivo no navegador</b><br><br>Esta pregação precisa do Safari ou do Chrome para funcionar. Se você está vendo isto numa prévia (WhatsApp, Arquivos, e-mail), use o botão de compartilhar e escolha abrir no navegador.</div>';doc.body.insertBefore(ns,doc.body.firstChild);
+doc.title=(m.title||"Pregação")+" – Pregação";const html="<!DOCTYPE html>\n"+doc.documentElement.outerHTML;
+const fn=(m.title||"pregacao").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w]+/g,"-").replace(/^-+|-+$/g,"").toLowerCase()+".html";
+try{const d=await claude.use("downloads");if(d){if(await d.save({filename:fn,data:html})!==false)toast("Arquivo salvo.");return}}catch(e){}
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));a.download=fn;document.body.appendChild(a);a.click();a.remove();toast("Arquivo baixado.")}catch(e){toast("Não foi possível gerar o arquivo.")}}
+function toast(t){let e=$("#toast");if(!e){e=document.createElement("div");e.id="toast";document.body.appendChild(e)}e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",8000)}
+function reqFS(){const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen,ok=document.fullscreenEnabled||document.webkitFullscreenEnabled;
+const warn=()=>{if(S.fsW||(PLAT&&PLAT.installed()))return;S.fsW=1;const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=="MacIntel"&&navigator.maxTouchPoints>1);toast(ios?"No iPhone o navegador não permite tela cheia por botão. Para esconder as barras: Compartilhar > Adicionar à Tela de Início e abra pelo ícone. Se a barra do Claude ainda aparecer, o app precisa ser hospedado numa página própria.":window.top!==window?"Tela cheia bloqueada: o app roda dentro de outra página (o Claude). Abra o link do artefato direto no navegador para ter tela cheia real. O modo de pregação segue ocupando toda a área disponível.":"Seu navegador não permite tela cheia aqui (no iPhone: Compartilhar > Adicionar à Tela de Início). O modo de pregação segue ocupando toda a área disponível.")};
+if(!f||!ok){warn();return}
+try{const r=f.call(el,{navigationUI:"hide"});if(r&&r.catch)r.catch(warn)}catch(e){warn()}}
+function exitP(){S.inP=false;S.ed=false;S.fsWas=false;clearInterval(tick);S.run=false;unwake();clearSess();const pv=$("#pv");pv.style.display="none";pv.classList.remove("crit","ed","hc");document.body.style.overflow="";$("#app").style.display="";
+try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(document.webkitFullscreenElement)document.webkitExitFullscreen()}catch(e){}closeM();lib()}
+const fsc=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);const b=$("#fsb");if(b)b.textContent=on?"⤡":"⛶"};
+function toggleFS(){if(document.fullscreenElement||document.webkitFullscreenElement){try{document.exitFullscreen?document.exitFullscreen():document.webkitExitFullscreen()}catch(e){}}else{S.fsW=0;reqFS()}}
+document.addEventListener("fullscreenchange",fsc);document.addEventListener("webkitfullscreenchange",fsc);
+document.addEventListener("keydown",e=>{if(!S.inP||S.ed)return;const md=$("#modal").style.display=="flex";
+if(e.key=="Escape"){if(md)closeM();else if(!document.fullscreenElement&&!document.webkitFullscreenElement)exitP();return}
+if(md||/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||""))return;
+if(e.key=="ArrowRight"||e.key=="PageDown")$("#dn").click();else if(e.key=="ArrowLeft"||e.key=="PageUp")$("#up").click()});
+try{S.fsp=localStorage.getItem("pulpito_fsp")=="1"}catch(e){}
+let errT=0;const onErr=()=>{const n=Date.now();if(n-errT<8000)return;errT=n;try{toast("Algo deu errado, mas seus dados continuam salvos.")}catch(e){}};
+addEventListener("error",onErr);addEventListener("unhandledrejection",onErr);
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+let WL=null;async function wake(){try{if(S.inP&&navigator.wakeLock&&!WL){WL=await navigator.wakeLock.request("screen");WL.addEventListener("release",()=>{WL=null})}}catch(e){WL=null}}
+function unwake(){try{if(WL)WL.release()}catch(e){}WL=null}
+function saveSess(){try{if(!S.inP)return;const m=M();if(!m)return;localStorage.setItem("pulpito_sess",JSON.stringify({id:m.id,pi:S.pi,el:S.el,run:!!S.run,ts:Date.now(),sp:S.sp,tp:!!S.tpP}))}catch(e){}}
+function clearSess(){try{localStorage.removeItem("pulpito_sess")}catch(e){}}
+function readSess(){try{const r=JSON.parse(localStorage.getItem("pulpito_sess")||"null");if(r&&Date.now()-r.ts<4*3600e3&&S.msgs.some(m=>m.id==r.id))return r}catch(e){}return null}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")wake();else saveSess()});addEventListener("pagehide",saveSess);
+let TRASH=[];try{TRASH=normList(JSON.parse(localStorage.getItem("pulpito_trash")||"[]"))}catch(e){}
+const saveT=()=>{try{localStorage.setItem("pulpito_trash",JSON.stringify(TRASH))}catch(e){}};
+function bkInfo(){try{const b=JSON.parse(localStorage.getItem("pulpito_bak")||"null");return b&&b.d?b:null}catch(e){return null}}
+const bkLabel=()=>{const b=bkInfo();return b?" ("+new Date(b.t).toTimeString().slice(0,5)+")":""};
+function trashUI(){modal(`<h3>Lixeira</h3>${TRASH.length?TRASH.map((m,i)=>`<div class="row" style="margin:8px 0"><span class="sp">${esc(m.title||"Sem título")}</span><button class="btn g" data-tr="${i}">Restaurar</button></div>`).join(""):'<p class="mut">Nenhuma mensagem excluída.</p>'}<button class="btn g" onclick="closeM()" style="margin-top:8px">Fechar</button>`,()=>{document.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>{const m=TRASH.splice(+b.dataset.tr,1)[0];if(!m)return;m.id=uid();m.updated=Date.now();S.msgs.unshift(m);save();saveT();closeM();lib();toast("Mensagem restaurada.")})})}
+function restoreBak(){const b=bkInfo();if(!b){toast("Ainda não há cópia automática.");return}let l=[];try{l=normList(JSON.parse(b.d))}catch(e){}let n=0;l.forEach(m=>{if(!S.msgs.some(x=>x.id==m.id)){DEAD=DEAD.filter(i=>i!=m.id);saveD();S.msgs.push(m);n++}});if(n){save()}toast(n?n+" mensagens recuperadas da cópia.":"Nada a recuperar: tudo da cópia já está no app.");lib()}
+addEventListener("storage",e=>{if(e.key!="pulpito"||S.ed||S.inP||window.__ONE||!$("#nav")||$("#nav").style.display!="flex"||$("#modal").style.display=="flex")return;try{const l=normList(JSON.parse(e.newValue||"[]"));if(l.length){S.msgs=l;lib()}}catch(_){}});
+let DEAD=[];try{DEAD=JSON.parse(localStorage.getItem("pulpito_d")||"[]")}catch(e){}
+const saveD=()=>{try{localStorage.setItem("pulpito_d",JSON.stringify(DEAD))}catch(e){}cloudSoon()};
+const CL={col:null,t:0,sent:{},timer:null,busy:false,again:false,err:""};
+const cloudTxt=()=>CL.col?"Ativa"+(CL.t?" · última cópia às "+new Date(CL.t).toTimeString().slice(0,5):"")+(CL.err?" · "+CL.err:""):"Indisponível neste navegador agora. Use o backup manual.";
+function cloudSoon(){if(!CL.col)return;clearTimeout(CL.timer);CL.timer=setTimeout(cloudPush,2500)}
+async function cloudPush(){if(!CL.col)return;if(CL.busy){CL.again=true;return}CL.busy=true;CL.err="";try{
+for(const m of S.msgs){if(m.demo&&m.updated===m.c)continue;const d=JSON.stringify(m);if(CL.sent[m.id]===d)continue;await CL.col.doc("m_"+m.id).set({d,u:m.updated});CL.sent[m.id]=d}
+for(const id of DEAD){if(CL.sent["x"+id])continue;try{await CL.col.doc("m_"+id).delete()}catch(e){}CL.sent["x"+id]=1}
+const meta={f:JSON.stringify(FOLD),c:JSON.stringify(CFG),x:DEAD.slice(-200)},ms=JSON.stringify(meta);if(CL.sent.meta!==ms){await CL.col.doc("meta").set(meta);CL.sent.meta=ms}
+CL.t=Date.now()}catch(e){CL.err="erro ao salvar"}CL.busy=false;if(CL.again){CL.again=false;cloudSoon()}}
+async function cloudPull(){if(!CL.col)return 0;let n=0;try{const snap=await CL.col.get();let meta=null;snap.docs.forEach(x=>{if(x.id=="meta")meta=x.data()});
+if(meta&&Array.isArray(meta.x))meta.x.forEach(i=>{if(!DEAD.includes(i))DEAD.push(i)});
+snap.docs.forEach(x=>{if(x.id.slice(0,2)!="m_")return;let m;try{m=normMsg(JSON.parse(x.data().d))}catch(e){return}if(!m||!m.id||DEAD.includes(m.id))return;const l=S.msgs.find(y=>y.id==m.id);if(!l){S.msgs.push(m);n++}else if((m.updated||0)>(l.updated||0)){Object.assign(l,m);n++}});
+S.msgs=S.msgs.filter(m=>!DEAD.includes(m.id));
+if(meta&&meta.f){try{JSON.parse(meta.f).forEach(f=>{if(!FOLD.some(y=>y.id==f.id))FOLD.push(f)})}catch(e){}}
+if(n>0){S.msgs=S.msgs.filter(m=>!(m.demo&&m.updated===m.c));if(meta&&meta.c&&!localStorage.getItem("pulpito_cfg")){try{Object.assign(CFG,JSON.parse(meta.c))}catch(e){}}}
+try{localStorage.setItem("pulpito",JSON.stringify(S.msgs));localStorage.setItem("pulpito_f",JSON.stringify(FOLD));localStorage.setItem("pulpito_d",JSON.stringify(DEAD))}catch(e){}
+}catch(e){CL.err="erro ao restaurar"}return n}
+async function cloudInit(){try{if(typeof claude=="undefined")return;const db=await claude.use("db"),us=await claude.use("user");if(!db||!us)return;const id=await us.id();if(!id)return;CL.col=db.collection("data/users/"+id);
+const n=await cloudPull();if(n>0&&!S.inP&&$("#nav").style.display=="flex")lib();await cloudPush();if(S.tab=="conf"&&$("#cls"))$("#cls").textContent=cloudTxt()}catch(e){CL.col=null}}
+if(window.__ONE){S.msgs=[S.msgs.find(x=>x.id==window.__ONE.m.id)||normMsg(window.__ONE.m)];FOLD.length=0;let hc=false;try{hc=!!localStorage.getItem("pulpito_cfg")}catch(e){}if(!hc)Object.assign(CFG,window.__ONE.c||{})}
+S.base=0;lib();
+{const rs=readSess();if(window.__ONE){S.cur=window.__ONE.m.id;const f0=S.fsp;S.fsp=false;preach(rs&&rs.id==S.cur?rs:undefined);S.fsp=f0}
+else{if(S.note)setTimeout(()=>toast(S.note),600);
+if(rs){const m=S.msgs.find(x=>x.id==rs.id),e0=rs.run?rs.el+(Date.now()-rs.ts)/1000:rs.el;modal(`<h3>Retomar pregação?</h3><p class="mut">“${esc(m.title||"Sem título")}” estava aberta no tópico ${Math.min(rs.pi+1,m.points.length)}, com ${fmt(e0)} de tempo.</p><div class="col"><button class="btn" id="rs1">Retomar</button><button class="btn g" id="rs2">Agora não</button></div>`,()=>{$("#rs1").onclick=()=>{closeM();S.cur=rs.id;preach(rs)};$("#rs2").onclick=()=>{clearSess();closeM()}})}
+cloudInit()}}
+</script></body></html>
