@@ -1,5 +1,5 @@
-const CACHE = "mysermon-v1";
-const FILES = ["./", "manifest.webmanifest", "plataforma.js", "vendor/anthropic.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
+const CACHE = "mysermon-v2";
+const FILES = ["./", "manifest.webmanifest", "plataforma.js", "biblia.js", "organizador.js", "dados/liv.json.gz", "dados/bpm.json.gz", "dados/nbv.json.gz", "vendor/anthropic.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 const FONT_CSS = "https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;0,9..40,800;1,9..40,400&display=swap";
 
 async function cacheFonts(cache) {
@@ -35,6 +35,8 @@ self.addEventListener("fetch", e => {
 
   const cached = caches.open(CACHE).then(c => c.match(req.mode === "navigate" ? "./" : req, { ignoreVary: true }));
   if (font) { e.respondWith(cached.then(r => r || fetch(req))); return; }
+
+  if (/\/dados\//.test(url.pathname)) { e.respondWith(cached.then(r => r || fetch(req))); return; }
 
   const net = fetch(req.mode === "navigate" ? new Request("./", { cache: "no-cache" }) : new Request(req, { cache: "no-cache" })).then(async res => {
     if (res.ok) { const copy = res.clone(); const c = await caches.open(CACHE); await c.put(req.mode === "navigate" ? "./" : req, copy); }

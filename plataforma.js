@@ -65,36 +65,6 @@
     try { await c.models.retrieve("claude-opus-5-6"); } catch (e) { throw explain(A, e); }
   }
 
-  async function copy(t) {
-    try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
-    const a = document.createElement("textarea");
-    a.value = t; a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select();
-    let ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
-    a.remove(); return ok;
-  }
-
-  // Sem chave: o usuário leva o pedido ao Claude dele e traz a resposta.
-  const manualJSON = prompt => new Promise((resolve, reject) => {
-    modal(`<h3>Usar o seu Claude</h3>
-<p class="mut">1. Copie o pedido pronto.<br>2. Abra o Claude, cole e envie.<br>3. Copie a resposta inteira, volte e cole abaixo.</p>
-<div class="col"><button class="btn" id="mcp">Copiar pedido</button><a class="btn g" href="https://claude.ai/new" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Abrir o Claude</a>
-<textarea id="mrs" placeholder="Cole aqui a resposta do Claude" style="min-height:120px"></textarea><p class="mut" id="mer" style="margin:0" role="status"></p>
-<button class="btn" id="mok">Usar resposta</button><button class="btn g" id="mno">Cancelar</button></div>
-<p class="mut">Para fazer isso com um toque só, conecte uma chave da IA em Ajustes.</p>`, () => {
-      const q = s => document.querySelector(s);
-      q("#mcp").onclick = async () => {
-        if (await copy(prompt)) q("#mcp").textContent = "Pedido copiado ✓";
-        else { q("#mrs").value = prompt; q("#mrs").select(); q("#mer").textContent = "Não consegui copiar sozinho. O pedido está no campo: copie, depois apague e cole a resposta."; }
-      };
-      q("#mok").onclick = () => {
-        const t = q("#mrs").value, v = t.trim() === prompt.trim() ? null : parseJSON(t);
-        if (!v) { q("#mer").textContent = t.trim() ? "Não reconheci a resposta. Copie a resposta inteira do Claude e cole de novo." : "Cole a resposta do Claude primeiro."; return; }
-        closeM(); resolve(v);
-      };
-      q("#mno").onclick = () => { closeM(); reject(fail("Cancelado. Seu conteúdo foi preservado.", true)); };
-    });
-  });
-
   async function saveFile({ filename, data }) {
     const type = filename.endsWith(".json") ? "application/json" : "text/html";
     const file = new File([data], filename, { type });
@@ -127,7 +97,7 @@
   window.APP = { getKey, setKey, testKey, installed, installHelp };
   window.claude = {
     async use(what) {
-      if (what === "sample") return getKey() ? { json: apiJSON } : { json: manualJSON, manual: true };
+      if (what === "sample") return getKey() ? { json: apiJSON } : null;
       if (what === "downloads") return { save: saveFile };
       return null;
     },
