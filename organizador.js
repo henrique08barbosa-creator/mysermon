@@ -455,9 +455,90 @@ function dividir(S, k) {
 
 /* ---------- pedido do pregador ---------- */
 const NUMS = { um: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8 };
+const QT = "(\\d{1,2}|uma?|dois|duas|tres|quatro|cinco|seis|sete|oito)";
 function pedido(g) {
-  const f = fold(String(g || "")), m = f.match(/\b(\d{1,2}|um|dois|duas|tres|quatro|cinco|seis|sete|oito)\s+(?:pontos?|topicos?|partes?)\b/);
-  return { n: m ? Math.max(1, Math.min(10, NUMS[m[1]] || +m[1])) : 0, semPerg: /\bsem\s+(?:as\s+)?(?:perguntas?|lembretes?)\b/.test(f) };
+  const f = fold(String(g || "")), num = x => NUMS[x] || (x === "uma" ? 1 : +x) || 0;
+  const m = f.match(/\b(\d{1,2}|dois|duas|tres|quatro|cinco|seis|sete|oito)\s+(?:pontos|topicos|partes)\b|\b(?:so|apenas|somente)\s+(um|1)\s+(?:ponto|topico)\b/);
+  const o = { n: m ? Math.max(1, Math.min(10, num(m[1] || m[2]))) : 0, semPerg: /\bsem\s+(?:as\s+|nenhuma\s+)?(?:perguntas?|lembretes?)\b|\b(?:nao|tir[ae]r?|remov[ae]r?)\b[^.;\n]{0,20}\bperguntas?\b/.test(f), perg: null, nao: [] };
+  const cl = f.split(/[.;\n]+/).find(c => /\b(?:perguntas?|perguntar|interacao|interativ[oa]|participacao)\b/.test(c));
+  if (cl && !o.semPerg) {
+    const q = cl.match(new RegExp("\\b" + QT + "(?:\\s*(?:ou|a|ate|-)\\s*" + QT + ")?\\s+(?:[a-z]+\\s+){0,2}?perguntas?\\b")) || cl.match(new RegExp("\\bperguntas?\\b[^\\d]{0,45}?\\b" + QT + "\\s+(?:em|por|para|a)\\s+cada\\b"));
+    const cada = /\b(?:cada|por|todos os|todo)\s+(?:um\s+(?:dos\s+)?)?(?:pontos?|topicos?|partes?)\b|\bcada um\b/.test(cl), so = [...cl.matchAll(/\b(?:topico|ponto)\s+(\d{1,2})\b/g)].map(x => +x[1]);
+    o.perg = { n: q ? Math.min(cada || so.length ? 6 : 40, num(q[1])) : 0, total: !!q && !cada && !so.length, mais: /\b(?:mais|outras)\s+(?:\w+\s+)?perguntas?\b|\bmais\s+\d/.test(cl), so, intro: !/\b(?:menos|exceto|sem ser|fora)\b[^.]*\bintroducao\b/.test(cl), fim: !/\b(?:menos|exceto|sem ser|fora)\b[^.]*\bconclusao\b/.test(cl) };
+    if (/\b(?:na|so na|para a) introducao\b/.test(cl) && !cada) o.perg.onde = "intro"; if (/\b(?:na|so na|para a) conclusao\b/.test(cl) && !cada) o.perg.onde = "fim";
+  }
+  // o que o app não sabe fazer é dito, nunca ignorado em silêncio
+  o.nao = String(g || "").split(/[.;\n]+/).map(x => x.trim()).filter(x => nw(x) >= 2 && !/pergunt|intera[cç]|interativ|participa[cç]|lembrete/i.test(x) && !/\b(?:\d{1,2}|um|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito)\s+(?:pontos?|t[oó]picos?|partes?)\b/i.test(x));
+  return o;
+}
+
+/* ---------- perguntas criadas a pedido do pregador, a partir do que cada tópico diz ---------- */
+const TEMAS = [
+  ["perdao|perdoar|perdoou|magoa|ofensa", "Existe alguém que você ainda não conseguiu perdoar?", "O que a mágoa já tirou de você?", "Você quer o perdão de Deus, mas tem dado perdão às pessoas?"],
+  ["medo|temor|ansiedade|ansioso|preocupacao|aflicao", "Qual é o medo que mais tem falado com você?", "O que você deixou de fazer para Deus por causa do medo?", "Quando o medo chega, para quem você corre primeiro?"],
+  ["tempestade|crise|luta|deserto|dor|sofrimento|provacao", "Qual é a tempestade que você está atravessando hoje?", "Você tem olhado mais para o problema ou para quem está com você nele?", "O que Deus pode estar ensinando a você nesta fase?"],
+  ["oracao|orar|oramos", "Como está a sua vida de oração?", "O que tem ocupado o lugar do seu tempo com Deus?", "Quando foi a última vez que você orou sem pedir nada?"],
+  ["obediencia|obedecer|obedece|obedecemos|obedeceu|mandamentos", "O que Deus já pediu a você e você ainda não fez?", "Você obedece só quando concorda?", "Qual obediência você está adiando?"],
+  ["ordinario|negociavel|negociamos|negociar|rotina|detalhes", "O que você tem negociado com Deus no seu dia a dia?", "Quem você é quando ninguém está vendo?", "Que pequeno hábito está afastando você de Deus?"],
+  ["fidelidade|infidelidade|fiel|infiel|desistir|desiste|desistiu", "Em que momento você pensou que Deus tinha desistido de você?", "Do que você precisa se afastar para voltar para Deus?", "Você já se afastou de quem nunca se afastou de você?"],
+  ["pecado|pecados|pecadores|arrependimento|arrepender|culpa", "O que você tem escondido, achando que Deus não vê?", "Existe algum pecado com o qual você já se acostumou?", "O que você precisa confessar a Deus hoje?"],
+  ["graca|misericordia|merecemos|mereciamos|merecer", "Você ainda tenta merecer aquilo que Deus já deu?", "Você vive como quem foi alcançado pela graça?", "Você acha que precisa melhorar primeiro para depois se aproximar de Deus?"],
+  ["amor|ama|amou|amar|amados|amamos", "Você consegue crer que Deus ama você do jeito que você está hoje?", "Quem convive com você consegue ver que você ama a Deus?", "O seu amor por Deus aparece mais nas palavras ou nas escolhas?", "Como você tem respondido ao amor de Deus?"],
+  ["fe|crer|confiar|confianca|confiamos|creu", "Em que área da sua vida é mais difícil confiar em Deus?", "Você confia em Deus ou só espera que ele concorde com você?", "O que você faria hoje se confiasse totalmente em Deus?"],
+  ["gratidao|agradecer|agradece|gratos", "Quando foi a última vez que você parou só para agradecer?", "Do que você tem reclamado que um dia já foi um pedido seu?", "Por qual livramento você ainda não agradeceu?"],
+  ["familia|familias|lar|casamento|marido|esposa", "Como a sua casa descreveria a sua fé?", "O que precisa mudar primeiro dentro da sua casa?", "Quem na sua família precisa ouvir um pedido de perdão seu?"],
+  ["proposito|chamado|missao|servir|servico", "Você sabe para que Deus chamou você?", "O que tem impedido você de servir?", "Você está vivendo o que Deus planejou ou só o que deu para fazer?"],
+  ["santidade|santificacao|santificar", "O que em você ainda se parece mais com o mundo do que com Cristo?", "O que você tolera hoje que antes incomodava você?"],
+  ["esperar|espera|esperam|promessa|promessas", "O que você está esperando de Deus há muito tempo?", "Como você tem se comportado enquanto espera?", "Você confia na promessa ou só na data que imaginou?"],
+  ["cruz|salvacao|salvou|evangelho|nova criacao", "O que a cruz mudou na sua vida, na prática?", "Você já entregou a sua vida a Jesus de verdade?", "Para quem você precisa falar da cruz esta semana?"],
+  ["humildade|humilhar|orgulho|soberbos|soberba", "Em que área o orgulho tem falado mais alto?", "Quando foi a última vez que você reconheceu um erro?"],
+  ["dinheiro|riqueza|bens|dizimo|oferta", "O dinheiro tem servido você ou você tem servido o dinheiro?", "O que você teria mais dificuldade de entregar a Deus?"],
+  ["biblia|escrituras", "Quanto da Bíblia você conhece por você mesmo, e não só pelo que ouviu?", "A última vez que a Palavra confrontou você, o que você fez?"],
+].map(([k, ...q]) => ({ rx: new RegExp(`^(?:${k})$`), q }));
+const FECHO = ["O que você precisa mudar a partir de hoje?", "O que Deus está falando com você neste momento?", "Qual vai ser a sua resposta a isso?", "O que você vai fazer de diferente esta semana?", "Se nada mudar em você depois de hoje, o que vai continuar igual?", "Com quem você precisa conversar por causa disso?"];
+const GERAL = { im: ["Você crê nisso ou só concorda com isso?", "Você tem vivido essa verdade?", "Você consegue dizer isso olhando para a sua própria vida?"], sempre: ["Isso também acontece com você?", "Você já se viu fazendo isso?", "Você se reconhece aqui?"], v: ["O que esse texto diz para a sua vida hoje?", "O que mais chama a sua atenção nesse texto?"], passos: ["Qual desses passos você precisa dar primeiro?", "Qual deles você tem adiado?"], comeco: ["Por onde você vai começar esta semana?", "Qual dessas atitudes está faltando na sua vida?"], lista: ["Em qual dessas situações você se reconhece?", "Qual delas mais fala com você hoje?"], conf: ["Em qual dessas coisas você tem colocado a sua segurança?"], falas: ["Qual dessas frases você já disse?"], acost: ["Com qual dessas coisas você se acostumou?"], rever: ["Qual dessas verdades você mais precisa levar para casa hoje?"] };
+const PESSOA = /\b(Maria|Marta|Judas|Pedro|Paulo|Davi|Moisés|Abraão|Isaque|Jacó|José|Josué|Gideão|Samuel|Saul|Salomão|Rute|Noemi|Ester|Daniel|Jonas|Elias|Eliseu|Zaqueu|Nicodemos|Lázaro|Bartimeu|Tomé|Israel|Golias|Oseias|Jeremias|Isaías|Neemias)\b/g;
+function perguntar(p, qtd, usadas) {
+  const B0 = [p.dev, ...p.subs].map((x, i) => { const t = String(x || ""), m = t.match(/^(# |• |Frase forte: |Pergunta: |Contexto: |Aplicação: |Ilustração: |Apelo: )/); return { i, k: m ? m[1].trim() : i || t ? "t" : "", t: (m ? t.slice(m[0].length) : t).replace(/\*\*/g, "") }; });
+  const C = [], N = B0.length, pode = i => { const b = B0[i], n = B0[i + 1]; return !!b && !!b.k && b.k !== "#" && b.k !== "Pergunta:" && !/:\s*$/.test(b.t) && !(b.k === "•" && n && n.k === "•") && !(n && n.k === "Pergunta:"); };
+  const add = (i, qs, nota) => { if (i < 0 || pode(i)) C.push({ i, qs, nota }); };
+  B0.forEach((b, i) => {
+    const f = fold(b.t); let m;
+    if (b.k === "•" && (!B0[i + 1] || B0[i + 1].k !== "•")) {
+      let a = i; while (a > 0 && B0[a - 1].k === "•") a--; const it = B0.slice(a, i + 1); if (it.length < 2) return; const l = a && /:\s*$/.test(B0[a - 1].t) ? fold(B0[a - 1].t) : "", inf = it.filter(x => /^(?:\d+\. )?[a-zà-ú]+(?:ar|er|ir)(?:-se)?\b/i.test(x.t)).length > it.length / 2;
+      const q = /relembr/.test(l) ? "rever" : it.every(x => /^["“]/.test(x.t)) ? "falas" : /acostum/.test(l) ? "acost" : /confi(?:amos|ar|anca)|seguranca/.test(l) ? "conf" : inf && it.every(x => /^\d/.test(x.t)) ? "passos" : inf || /comecar|resposta|escolhemos|atitudes?|pratica/.test(l) ? "comeco" : "lista"; add(i, [...GERAL[q], ...(q === "lista" || q === "rever" ? [] : GERAL.lista.slice(1))], 6); return;
+    }
+    if (b.k === "#" && (m = b.t.match(/^(.{3,40}?) não é (?:(apenas|só|somente) )?(.{3,45}?)[.!]?$/i)) && !/[?:“"]/.test(b.t)) { // subponto "X não é Y"
+      let j = i + 1; while (j + 1 < N && B0[j + 1].k !== "#" && !(pode(j) && B0[j].k !== "Frase forte:")) j++; const x = NOMES.has(m[1].split(" ")[0].toLowerCase()) || /^(?:Deus|Jesus|Cristo)/.test(m[1]) ? m[1] : m[1][0].toLowerCase() + m[1].slice(1); add(j, [`Você já viveu como se ${x} fosse ${m[2] ? "apenas " : ""}${m[3]}?`], 7); return;
+    }
+    if (b.k === "Contexto:") { const j = B0[i + 1] && B0[i + 1].k === "Contexto:" ? -9 : i; if (j < 0) return; let a = i; while (a > 0 && B0[a - 1].k === "Contexto:") a--; const G = [...new Set((B0.slice(a, i + 1).map(x => x.t).join(" ").match(PESSOA) || []))], gente = G.filter(x => x !== "Israel"); if (gente.length > 1 && gente.length < 5) add(i, [`Com quem você mais se parece: ${gente.slice(0, -1).join(", ")} ou ${gente[gente.length - 1]}?`], 6.5); else if (G.length) add(i, [`Em que a sua história se parece com a de ${G[0]}?`, `O que você teria feito no lugar de ${G[0]}?`], 5.5); return; }
+    if (/\b(?:muitas vezes|as vezes|frequentemente|costumamos|talvez)\b/.test(f) && /\b\w+(?:amos|emos|imos)\b/.test(f)) add(i, GERAL.sempre, 4.6);
+    if (b.k === "Frase forte:") add(i, GERAL.im, 3);
+  });
+  // temas do tópico: a pergunta entra logo depois do trecho que mais fala daquilo
+  const T = palavras(p.title); TEMAS.forEach(t => {
+    let tot = T.filter(w => t.rx.test(w)).length * 2.5, best = -1, bn = 0; B0.forEach((b, i) => { const n = palavras(b.t).filter(w => t.rx.test(w)).length; tot += n; if (n > bn && pode(i) && b.k !== "•") { bn = n; best = i; } }); p.refs.forEach(r => tot += palavras(r.text).filter(w => t.rx.test(w)).length * .3);
+    if (tot >= 1 && (bn || T.some(w => t.rx.test(w)))) t.q.forEach((q, j) => C.push({ i: best, qs: [q], nota: 3.6 + Math.min(tot, 8) * .3 - j * .5, tema: 1 }));
+  });
+  if (p.refs.length) C.push({ i: -1, qs: GERAL.v, nota: 2 }); C.push({ i: -1, qs: FECHO, nota: 2.4 }, { i: -1, qs: FECHO, nota: 1 }, { i: -1, qs: FECHO, nota: .9 }, { i: -1, qs: FECHO, nota: .8 }, { i: -1, qs: FECHO, nota: .7 }, { i: -1, qs: FECHO, nota: .6 });
+  const escolhidas = [], perto = i => B0.some((b, j) => b.k === "Pergunta:" && Math.abs(j - i) < 2) || escolhidas.some(e => Math.abs(e.i - i) < 2);
+  C.forEach(c => { if (c.i < 0) c.i = N - 1, c.fim = 1; });
+  while (escolhidas.length < qtd) {
+    let b = null; C.forEach(c => { if (c.ok) return; const q = c.qs.find(x => !usadas.has(norm(x))); if (!q) return; const n = c.nota - (perto(c.i) ? 2.5 : 0) - (c.tema && escolhidas.some(e => e.tema) ? .6 : 0); if (!b || n > b.n) b = { n, c, q }; });
+    if (!b) break; b.c.ok = 1; usadas.add(norm(b.q)); escolhidas.push({ i: b.c.i, fim: b.c.fim || b.c.i === N - 1, q: b.q, tema: b.c.tema });
+  }
+  // de trás para a frente, para versículos e citações continuarem no lugar deles
+  [...escolhidas].sort((a, b) => b.i - a.i).forEach(e => { if (e.fim) { p.subs.push("Pergunta: " + e.q); return; } p.subs.splice(e.i, 0, "Pergunta: " + e.q); [p.refs, p.quotes, p.tips].forEach(A => A.forEach(x => { if (x.after >= e.i) x.after++; })); });
+  return escolhidas.sort((a, b) => a.i - b.i).map(e => e.q);
+}
+function atenderPerguntas(out, g) {
+  const tem = p => p.subs.filter(x => /^Pergunta:/.test(x)).length, usadas = new Set(out.flatMap(p => p.subs.filter(x => /^Pergunta:/.test(x)).map(x => norm(x.slice(9))))), novas = [];
+  let alvo = out.map((p, i) => ({ p, i })).filter(({ p, i }) => g.so.length ? g.so.includes(i + 1) : g.onde === "intro" ? p.title === "Introdução" : g.onde === "fim" ? /^conclus/i.test(p.title) : (g.intro || p.title !== "Introdução") && (g.fim || !/^conclus/i.test(p.title)));
+  const falta = new Map(alvo.map(a => [a.i, 0]));
+  if (g.total && !g.onde) { let n = g.n - (g.mais ? 0 : alvo.reduce((a, x) => a + tem(x.p), 0)); while (n-- > 0 && alvo.length) { const x = alvo.reduce((a, b) => tem(b.p) + falta.get(b.i) < tem(a.p) + falta.get(a.i) ? b : a); falta.set(x.i, falta.get(x.i) + 1); } }
+  else alvo.forEach(x => falta.set(x.i, g.n ? (g.mais ? g.n : Math.max(0, g.n - tem(x.p))) : g.mais || tem(x.p) ? 1 : 2));
+  alvo.forEach(x => { const n = falta.get(x.i); if (n > 0) { const q = perguntar(x.p, n, usadas); if (q.length) novas.push({ n: x.i + 1, titulo: x.p.title, q }); } });
+  return novas;
 }
 
 /* ---------- principal ---------- */
@@ -605,11 +686,13 @@ function organizar(material, guia) {
   }
   out.forEach((p, i) => { const nx = out[i + 1]; if (nx && !p.transition) p.transition = /^conclus/i.test(nx.title) ? "Vamos concluir." : "Agora vamos ver: " + nx.title.replace(/[.…]+$/, ""); });
   if (ped.semPerg) out.forEach(p => p.tips = []);
+  const novas = ped.perg ? atenderPerguntas(out, ped.perg) : [];
+  if (ped.nao.length) avisos.push("Do seu direcionamento, isto eu ainda não sei fazer: “" + ped.nao.join("”; “") + "”.");
   if (!title) { const m = String(material).slice(0, 1500).match(/\b(?:falar|falando|meditar|refletir|pregar|conversar|tema(?: de hoje)? [eé])\s+(?:(?:com|pra|para)\s+(?:voc[eê]s?|a igreja|os irm[aã]os)\s+)?(?:hoje\s+)?(?:sobre|acerca de|a respeito de)\s+([^.,;:!?\n]{3,60})/i); if (m) { const c = m[1].split(/\s(?:porque|que|pois|e eu|ent[aã]o|mas|onde|quando)\s/)[0].trim().split(/\s+/).slice(0, 8); while (c.length > 1 && new RegExp(`^(?:${LIG})$`).test(fold(c[c.length - 1]))) c.pop(); title = up1(c.join(" ")); } }
   if (caixaAlta(title)) title = desalta(title);
   if (!title) { const fs = viva.flatMap(o => frases(o.t)); const g = { n: 1, df: new Map() }; title = tituloDoTexto(fs, g).t.replace(/…$/, ""); }
   if (ped.n && head && ped.n !== head.h.length) avisos.push(`Seu material já vem dividido em ${head.h.length} tópicos, então mantive a sua divisão.`);
-  return { title, passage: pnome, intro: "", conclusion: "", avisos, points: out, fora: ficha.fora, minutos: ficha.minutos };
+  return { title, passage: pnome, intro: "", conclusion: "", avisos, novas, points: out, fora: ficha.fora, minutos: ficha.minutos };
 }
 
 const API = { organizar };
