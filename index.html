@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MySermon"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/logo-192.png"><link rel="apple-touch-icon" href="icons/logo-180.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/mysermon-192.png"><link rel="apple-touch-icon" href="icons/mysermon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;0,9..40,800;1,9..40,400&display=swap"><style>
 :root{--bg:#000;--card:#1c1c1e;--card2:#2a2a2c;--tx:#fff;--mut:#9a9a9e;--y:#f2c037;--yt:#f2c037;--r:#e5252a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -273,7 +273,7 @@ const M=()=>S.msgs.find(m=>m.id===S.cur);
 function modal(html,wire){$("#mb").innerHTML=html;$("#modal").style.display="flex";wire&&wire()}
 const closeM=()=>$("#modal").style.display="none";
 const lines=v=>v.split("\n").map(s=>s.trim()).filter(Boolean);
-const LOGO='<svg viewBox="14 22 72 59" aria-hidden="true"><path fill="var(--lg1,#f2c037)" d="M15 23L49 45V64L32 53V80L15 69Z"/><path fill="var(--lg2,#ffdf80)" d="M85 23L51 45V64L68 53V80L85 69Z"/></svg>';
+const LOGO='<svg viewBox="14 22 72 59" aria-hidden="true"><path fill="var(--lg1,#f2c037)" d="M15 23L49 45V64L32 53V80L15 69Z"/><path fill="var(--lg2,#fff)" d="M85 23L51 45V64L68 53V80L85 69Z"/></svg>';
 function tema(t){if(t){CFG.theme=t;saveC()}const l=CFG.theme=="light";document.documentElement.classList.toggle("light",l);$("#pv").classList.toggle("light",l);const c=$('meta[name="theme-color"]');if(c)c.content=l?"#ffffff":"#000000"}
 /* ---------- biblioteca ---------- */
 let FOLD=[];try{FOLD=JSON.parse(localStorage.getItem("pulpito_f")||"[]")}catch(e){}
