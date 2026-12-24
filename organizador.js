@@ -21,15 +21,20 @@ const desalta0 = t => up1(t.toLowerCase()).replace(/(^|[^A-Za-zÀ-ú])(deus|jesu
 // Rótulos que o pregador escreve: "Introdução:", "Texto base:", "Aplicação:" …
 const ROT = [
   ["titulo", /^(?:t[ií]tulo|tema|assunto)(?: (?:da|do) \S+)?$/i],
+  ["apoio", /^(?:(?:(?:textos?|vers[ií]culos?|refer[eê]ncias?|passage(?:m|ns)|leituras?|cita[cç][oõ]es)(?: b[ií]blic[oa]s?)? (?:de apoio|auxiliar(?:es)?|complementar(?:es)?|adiciona(?:l|is)|secund[aá]ri[oa]s?|relacionad[oa]s?|de refer[eê]ncia|paralel[oa]s?|extras?|citad[oa]s|usad[oa]s|utilizad[oa]s))|apoio(?: b[ií]blico)?|outr[oa]s (?:textos|vers[ií]culos|refer[eê]ncias|passagens)|refer[eê]ncias(?: b[ií]blicas)?|vers[ií]culos)$/i],
+  ["ficha", /^(?:(?:ideia|id[eé]ia|verdade|mensagem|tese|pensamento|proposi[cç][aã]o|conceito|foco)[- ](?:central|principal|chave)(?: .{0,20})?|proposi[cç][aã]o|objetivos?(?: (?:gera(?:l|is)|principa(?:l|is)|espec[ií]ficos?|d[aeo] (?:mensagem|palavra|prega[cç][aã]o|serm[aã]o|estudo|c[eé]lula|encontro|aula|s[eé]rie|culto)))?|(?:tempo|dura[cç][aã]o)(?: (?:estimad[oa]|total|previst[oa]|aproximad[oa]|sugerid[oa]|m[eé]di[oa]|d[ae] (?:mensagem|palavra|prega[cç][aã]o|serm[aã]o|dura[cç][aã]o)))?|p[uú]blico(?:[- ]alvo)?|palavras?[- ]chaves?|vers[aã]o(?: (?:b[ií]blica|da b[ií]blia))?|tradu[cç][aã]o|materia(?:l|is)(?: (?:necess[aá]rios?|de apoio))?|continua[cç][aã]o(?: d[ae] (?:s[eé]rie|mensagem|palavra)(?: .{0,30})?)?|subt[ií]tulo|sum[aá]rio|estrutura(?: d[aeo] (?:mensagem|palavra|prega[cç][aã]o|serm[aã]o|estudo|c[eé]lula|encontro|aula|s[eé]rie|culto))?|esbo[cç]o r[aá]pido|resumo(?: d[aeo] (?:mensagem|palavra|prega[cç][aã]o|serm[aã]o|estudo|c[eé]lula|encontro|aula|s[eé]rie|culto))?|tipo de (?:mensagem|serm[aã]o|prega[cç][aã]o)|estilo|tom|formato|ocasi[aã]o|contexto da s[eé]rie|observa[cç][oõ]es (?:gerais|para o pregador|ao pregador)|orienta[cç][oõ]es(?: .{0,25})?)$/i],
+  ["solta", /^(?:explica[cç][aã]o(?: b[ií]blica| do texto)?|explana[cç][aã]o|exposi[cç][aã]o|coment[aá]rios?|conte[uú]do|desdobramento|leitura do texto|argumento)$/i],
+  ["marca", /^(?:aplica[cç][aã]o(?: .{0,20})?|ilustra[cç][aã]o(?: .{0,20})?|hist[oó]ria|exemplo(?: .{0,15})?|contexto(?: .{0,15})?|testemunho|na pr[aá]tica)$/i],
+  ["forte", /^(?:frase(?: (?:de impacto|chave|forte|central|final|para (?:marcar|guardar|anotar|repetir)))|frase-chave|para (?:guardar|marcar|anotar))$/i],
   ["passagem", /^(?:textos?(?: (?:base|b[ií]blicos?|principal|chave|[aá]ureo))*|leitura(?: b[ií]blica)?|passagem(?: \S+)?|vers[ií]culos?[- ](?:base|chave|principal)|refer[eê]ncia(?: b[ií]blica)?|base b[ií]blica)$/i],
   ["intro", /^(?:introdu[cç][aã]o|abertura)$/i],
   ["fim", /^(?:conclus[aã]o(?: (?:e|\/) (?:apelo|ora[cç][aã]o|aplica[cç][aã]o))?|considera[cç][oõ]es finais|encerramento|fechamento|ora[cç][aã]o final|para (?:concluir|encerrar|terminar))$/i],
   ["apelo", /^(?:apelo(?: final)?|convite|chamado)$/i],
-  ["ponte", /^(?:transi[cç][aã]o|ponte|gancho)$/i],
+  ["ponte", /^(?:transi[cç][aã]o(?: para .{0,30})?|frase de transi[cç][aã]o|ponte|gancho)$/i],
   ["perg", /^(?:perguntas?(?: .{0,30})?|para refletir|reflex[aã]o|quebra[- ]gelo)$/i],
   ["lembr", /^(?:lembrar|lembrete|enfatizar|[eê]nfase|pausar?|convidar|obs(?:erva[cç][aã]o)?|nota|dica|din[aâ]mica|perguntar)$/i],
-  ["cit", /^(?:cita[cç][aã]o|frase)$/i],
-  ["dado", /^(?:data|pregador(?:a)?|pastor(?:a)?|igreja|local|dura[cç][aã]o|s[eé]rie|hor[aá]rio)$/i],
+  ["cit", /^cita[cç][aã]o$/i],
+  ["dado", /^(?:data|pregador(?:a)?|pastor(?:a)?|igreja|local|s[eé]rie|hor[aá]rio|autor|tema da s[eé]rie)$/i],
   ["grupo", /^(?:desenvolvimento|esbo[cç]o|t[oó]picos?|pontos?(?: principais)?|mensagem|estudo|serm[aã]o|prega[cç][aã]o|vers[ií]culos?|roteiro)$/i],
 ];
 const rotulo = s => { const x = pontas(s.replace(/[.:]+$/, "")); for (const [k, r] of ROT) if (r.test(x)) return k; return ""; };
@@ -71,7 +76,7 @@ function lerLinhas(texto) {
   const L0 = String(texto).normalize("NFC").replace(/\r\n?/g, "\n").replace(/[\u00a0\u2007\u202f]/g, " ").replace(/[\u200B\uFEFF]/g, "").split("\n").map(s => s.trim());
   // texto copiado de PDF: junta a linha cortada no meio da frase
   const L = [];
-  L0.forEach(l => { const a = L[L.length - 1]; if (a && l && a.length > 40 && (/[a-zà-ú,]$/.test(a) && /^[a-zà-ú]/.test(l) || new RegExp(`\\s(?:${LIG})$`).test(fold(a)) && /^[A-ZÀ-Ú]/.test(l)) && !/^[a-e]\)/.test(l)) L[L.length - 1] = a + " " + l; else L.push(l); });
+  L0.forEach(l => { const a = L[L.length - 1]; if (a && l && a.length > 40 && (/[a-zà-ú,]$/.test(a) && /^[a-zà-ú]/.test(l) || /\s(?:de|do|da|dos|das|em|no|na|com|e|o|a|os|as|que|para|por|um|uma|ao)$/.test(a) && /^[A-ZÀ-Ú]/.test(l) && !(B.refs(l)[0] && B.refs(l)[0].s === 0)) && !/^[a-e]\)/.test(l)) L[L.length - 1] = a + " " + l; else L.push(l); });
   const out = []; let vaga = true;
   L.forEach(raw => {
     if (!raw || /^[-–—_=*•.~\s]{3,}$/.test(raw)) { vaga = true; return; }
@@ -91,13 +96,15 @@ function lerLinhas(texto) {
     else if ((m = semN.match(/^(\d{1,2})\s*(?:[.)ºª°]|[–—-](?=\s))\s*(?=\D)/)) && +m[1] < 30) { o.forte = "num"; o.num = +m[1]; s = semN.slice(m[0].length); }
     else if ((m = semN.match(/^(?:X|IX|IV|V?I{1,3}|V)\s*[.)–—-]\s*/))) { o.forte = "rom"; s = semN.slice(m[0].length); }
     else if ((m = semN.match(/^[a-hA-H]\)\s*/))) { o.item = true; s = semN.slice(m[0].length); }
-    o.t = limpa(s); if (!o.t) { vaga = true; return; }
+    o.t = limpa(s).replace(/\s*[–—-]?\s*[(\[]?\s*(?:cerca de |aprox\.? |~)?\d{1,3}(?:\s*(?:a|-|–|—|e)\s*\d{1,3})?\s*(?:min|mins|minutos?)\.?\s*[)\]]?\s*:?\s*$/i, (m, i) => i > 0 && i < 90 && (/[(\[]/.test(m) || o.tipo || o.forte || rotulo(limpa(s).slice(0, i))) && !/\btempo|dura/i.test(s.slice(0, 20)) ? "" : m);
+    if (!o.t) { vaga = true; return; }
     if (!o.tipo) o.tipo = o.forte || (caixaAlta(o.t) && nw(o.t) <= 14 && !B.refs(o.t).length ? "alta" : negrito ? "neg" : emoji && o.t.length < 70 ? "emoji" : "");
     if (o.tipo === "neg" && o.t.length > 100) o.tipo = "";
+    if (o.rot === "dado") o.rot = "";
     const numerado = !!o.forte;
     // rótulo sozinho ("Introdução") ou com conteúdo ("Tema: …")
     o.rot = rotulo(o.t); o.resto = "";
-    if (!o.rot && (m = o.t.match(/^([^:–—]{3,45}?)\s*(?::|\s[–—-])\s*(.+)$/)) && !B.refs(m[1]).length) { const r = rotulo(m[1]); if (r && !(r === "grupo")) { o.rot = r; o.resto = m[2]; } }
+    if (!o.rot && (m = o.t.match(/^([^:–—]{3,45}?)\s*(?::|\s[–—-])\s*(.+)$/)) && !B.refs(m[1]).length) { const r = rotulo(m[1]); if (r && r !== "grupo") { o.rot = r; o.resto = m[2]; } }
     if (!o.rot && o.tipo === "md" && (m = o.t.match(/^(introdu[cç][aã]o|conclus[aã]o)\b/i))) o.rot = /^i/i.test(m[1]) ? "intro" : "fim";
     if (numerado && !["intro", "fim"].includes(o.rot)) { o.rot = ""; o.resto = ""; }
     out.push(o);
@@ -113,17 +120,20 @@ const semNumV = (s, vs) => { let t = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g
 
 const NOME = "(?:(?:Pr|Pra|Dr|Rev|São|Santo|Santa)\\.?\\s+)?[A-ZÀ-Ú][\\wÀ-ú.'-]*(?:\\s+(?:d[aeo]s?|von|van|e|[A-ZÀ-Ú][\\wÀ-ú.'-]*)){0,5}";
 const DISSE = "(?:disse|dizia|diz|escreveu|afirmou|afirma|declarou|ensinou|ensinava|falou|certa vez disse|j[aá] dizia|costumava dizer)";
-const BIBL = /^(?:jesus|deus|senhor|cristo|paulo|pedro|joao|moises|davi|ele|ela|eles|os discipulos|satanas|o diabo|elias|jo|isaias|jeremias|maria|marta|tome|pilatos|o anjo|biblia|palavra)\b/;
+const FAMOSO = /\b(?:agostinho|lutero|calvino|spurgeon|wesley|whitefield|edwards|finney|moody|tozer|ravenhill|lewis|bonhoeffer|graham|stott|packer|piper|keller|sproul|macarthur|washer|yancey|chesterton|pascal|kierkegaard|tertuliano|crisostomo|aquino|bunyan|knox|owen|baxter|ryle|murray|nouwen|manning|willard|chan|lucado|warren|cho|bounds|muller|taylor|carey|booth|luther king|gandhi|einstein|shakespeare)\b/;
+// Quem fala dentro da história bíblica não é "autor de citação".
+const ehAutor = n => { const f = fold(n); return FAMOSO.test(f) || /^(?:pr|pra|dr|dra|rev|pastor|pastora|bispo|bispa|apostolo|padre|sao|santo|santa)\b/.test(f) && !/^(?:apostolo|sao) (?:paulo|pedro|joao)$/.test(f) || nw(n) >= 2 && !BIBL.test(f); };
+const BIBL = /^(?:jesus|deus|senhor|cristo|paulo|pedro|joao|moises|davi|ele|ela|eles|os discipulos|satanas|o diabo|elias|jo|isaias|jeremias|maria|marta|tome|pilatos|o anjo|biblia|palavra|judas|maria|simao|oseias|gomer|zaqueu|nicodemos|lazaro|bartimeu|abraao|isaque|jaco|jose|josue|gideao|samuel|saul|salomao|rute|noemi|ester|daniel|jonas|ezequiel|miqueias|malaquias|mateus|marcos|lucas|tiago|estevao|barnabe|silas|timoteo|adao|eva|noe|israel|faro|farao|natanael|andre|filipe|ana|eli|davi|absalao|jonatas|golias|nabucodonosor|herodes|caifas|cornelio|os|as|a|o|um|uma|quem|alguem|voce|eu|nos)\b/;
 
 function autorPerto(antes, depois) {
   let m = depois.match(new RegExp(`^\\s*[.]?\\s*(?:[–—-]+|\\()\\s*(${NOME})\\s*\\)?\\s*\\.?\\s*$`));
-  if (m) return { autor: m[1], a: antes.length, d: m[0].length };
+  if (m && !B.refs(m[1]).length) return { autor: m[1], a: antes.length, d: m[0].length };
   m = depois.match(new RegExp(`^\\s*[,.]?\\s*(?:como\\s+)?${DISSE}\\s+(?:o\\s+|a\\s+)?(${NOME})\\s*\\.?\\s*$`));
-  if (m && !BIBL.test(fold(m[1]))) return { autor: m[1], a: antes.length, d: m[0].length };
+  if (m && ehAutor(m[1])) return { autor: m[1], a: antes.length, d: m[0].length };
   m = antes.match(new RegExp(`(?:^|[.!?]\\s+)(?:(?:[Cc]omo|[Cc]erta vez|[Jj][aá])\\s+)*(?:${DISSE}\\s+)?(?:(?:o|a|O|A)\\s+)?(?:(?:pastor|pastora|te[oó]logo|escritor|escritora|evangelista|pregador)\\s+)?(${NOME})(?:\\s+(?:certa vez\\s+)?${DISSE}(?:\\s+(?:certa vez|assim|que))?)?\\s*[:,]\\s*$`));
-  if (m && new RegExp(DISSE).test(m[0]) && !BIBL.test(fold(m[1])) && /^[\s.]*$/.test(depois)) return { autor: m[1], a: m.index + (/^[.!?]/.test(m[0]) ? 1 : 0), d: depois.length };
+  if (m && new RegExp(DISSE).test(m[0]) && ehAutor(m[1]) && /^[\s.]*$/.test(depois)) return { autor: m[1], a: m.index + (/^[.!?]/.test(m[0]) ? 1 : 0), d: depois.length };
   m = antes.match(new RegExp(`(?:^|[.!?]\\s+)[Ss]egundo\\s+(${NOME})\\s*[:,]\\s*$`));
-  if (m && !BIBL.test(fold(m[1])) && /^[\s.]*$/.test(depois)) return { autor: m[1], a: m.index + (/^[.!?]/.test(m[0]) ? 1 : 0), d: depois.length };
+  if (m && ehAutor(m[1]) && /^[\s.]*$/.test(depois)) return { autor: m[1], a: m.index + (/^[.!?]/.test(m[0]) ? 1 : 0), d: depois.length };
   return null;
 }
 
@@ -131,11 +141,18 @@ function autorPerto(antes, depois) {
 function fluxo(ls, ctx0, base) {
   const U = []; let ctx = ctx0 || null, modo = "";
   const poe = u => { U.push(u); };
-  const verso = (r, text, ver, antes) => { const u = { k: "v", ref: B.nome(r), text: text || B.texto(r.b, r.vs), version: text ? ver || "" : B.sigla(), fonte: text ? "material" : "biblia", b: r.b, vs: r.vs }; const ja = U.find(x => x.k === "v" && x.ref === u.ref); if (ja) { if (text && ja.fonte === "biblia") Object.assign(ja, u); return; } if (antes != null) U.splice(antes, 0, u); else U.push(u); };
-  const texto = (t, o) => { t = t.replace(/\(\s*[;,.]?\s*\)/g, "").replace(/\s+([.,;:!?])/g, "$1").replace(/\s+/g, " ").trim(); if (!/[A-Za-zÀ-ú0-9]/.test(t)) return; poe({ k: "t", t, item: !!(o && o.item), par: !!(o && o.vaga), sub: !!(o && o.sub) }); };
+  const verso = (r, text, ver) => {
+    const bib = B.passagem(r.b, r.vs); if (!text && !bib) return;
+    const u = { k: "v", ref: B.nome(r), text: text || bib.text, version: text ? ver || "" : bib.version, fonte: text ? "material" : "biblia", b: r.b, vs: r.vs };
+    let i = U.length - 1; while (i >= 0 && !(U[i].k === "v" && U[i].ref === u.ref)) i--;
+    if (i >= 0) { if (text && U[i].fonte === "biblia") Object.assign(U[i], u); if (U.slice(i).filter(x => x.k === "t").length < 4) return; if (!text) Object.assign(u, { text: U[i].text, version: U[i].version, fonte: U[i].fonte }); }
+    U.push(u);
+  };
+  const texto = (t, o) => { t = t.replace(/\(\s*[;,.]?\s*\)/g, "").replace(/\s+([.,;:!?])/g, "$1").replace(/\s+/g, " ").trim(); if (!/[A-Za-zÀ-ú0-9]/.test(t)) return; poe({ k: "t", t, item: !!(o && o.item), par: !!(o && (o.vaga || o.linha)), vaga: !!(o && o.vaga), sub: !!(o && o.sub) }); };
 
   for (let i = 0; i < ls.length; i++) {
     const o = ls[i]; if (o.feito) continue;
+    if (o.linha == null) o.linha = true;
     let t = o.rot && o.resto ? o.resto : o.t; const nl = B.refs(t).length;
     if (o.vaga && modo && !o.rot && !o.item && !/\?$/.test(t)) modo = "";
     if (o.rot === "perg" || o.rot === "lembr" || o.rot === "ponte" || o.rot === "cit" || o.rot === "apelo") {
@@ -150,10 +167,14 @@ function fluxo(ls, ctx0, base) {
       if (modo === "perg" && /\?/.test(t)) { poe({ k: "k", t: "Perguntar: " + t }); continue; }
       if (modo === "apelo") { poe({ k: "k", t: "Apelo: " + t }); continue; }
       if (modo === "lembr") { poe({ k: "k", t: "Lembrar: " + t }); continue; }
-    } else if (o.rot === "grupo" && !o.resto) continue;
+    } else if (o.rot === "marca") { modo = ""; const c = pontas(o.resto ? o.t.slice(0, o.t.length - o.resto.length) : o.t); texto(c, { sub: true }); if (!o.resto) continue; }
+    else if (o.rot === "forte") { if (o.resto) texto(o.resto, { sub: true }); else if (ls[i + 1]) { texto(ls[i + 1].t, { sub: true }); ls[i + 1].feito = 1; } continue; }
+    else if (o.rot === "solta") { modo = ""; if (!o.resto) continue; }
+    else if (o.rot === "grupo" && !o.resto) continue;
     else if (o.rot && !o.resto && !o.sub) { modo = ""; continue; }
     else if (/^(?:aplica[cç][aã]o|ilustra[cç][aã]o|contexto|exemplo)/i.test(t)) modo = "";
 
+    if (o.lista) { U.soltos = [...(U.soltos || []), ...(o.soltos || []).map(x => ({ ...x.r, tx: x.tx }))]; continue; }
     let R = B.refs(t);
     // "v. 16" usa o último livro e capítulo citados
     if (ctx) for (const m of t.matchAll(/(?:^|[\s(])(?:vers[ií]culos?|vers\.|vv?\.)\s*(\d{1,3})(?:\s*[-–a]\s*(\d{1,3}))?(?!\d)/gi)) {
@@ -193,14 +214,14 @@ function fluxo(ls, ctx0, base) {
           if (melhor) { verso(r, melhor.y, ver); for (let j = i + 1; j <= melhor.j; j++) ls[j].feito = 1; continue; }
           const u = U[U.length - 1]; if (u && u.k === "t") { const y = semNumV(semAspas(u.t), r.vs); if (nw(y) >= 4 && B.parecido(y, r.b, r.vs) >= .5) { U.pop(); verso(r, y, ver); continue; } }
           if (u && u.k === "q" && !u.autor && B.parecido(u.t, r.b, r.vs) >= .3) { U.pop(); verso(r, u.t, ver); continue; }
-          grupo.forEach(g => verso(g)); continue;
+          if (grupo.length > 1) (U.soltos = U.soltos || []).push(...grupo); else grupo.forEach(g => verso(g)); continue;
         }
       }
       // várias referências, ou referência no meio da frase
       const soRefs = R.reduceRight((s, r) => s.slice(0, r.s) + s.slice(r.e), t).replace(RX_VER, " ");
-      if (RX_LER.test(soRefs.replace(/[()\[\];,.&"“”]|\be\b/g, " ").replace(/\s+/g, " ").trim())) { R.forEach(r => verso(r)); continue; }
+      if (RX_LER.test(soRefs.replace(/[()\[\];,.&"“”]|\be\b/g, " ").replace(/\s+/g, " ").trim())) { if (R.length > 1) (U.soltos = U.soltos || []).push(...R); else R.forEach(r => verso(r)); continue; }
       // cada frase leva os versículos dela: citado no fim, vem depois; anunciado no texto, vem antes
-      let ini = 0; const fr = frases(t); let par = o.vaga;
+      let ini = 0; const fr = frases(t); let par = o.vaga, lin = o.linha;
       fr.forEach(f => {
         const s = t.indexOf(f, ini), e = s + f.length; ini = e; const meus = R.filter(r => r.s >= s && r.s < e); let y = f;
         const pd = []; const an = [];
@@ -213,7 +234,7 @@ function fluxo(ls, ctx0, base) {
         y = y.replace(/[(\[]\s*(?:cf\.?|ver|veja|leia|em)?[\s;,e]*(?:ARC|ARA|NVI|NVT|NAA|NTLH|ACF|KJA|NBV)?\s*[)\]]/gi, "");
         an.forEach(r => verso(r));
         const nu = B.refs(y).filter(r => !r.inv).reduceRight((s, r) => s.slice(0, r.s) + s.slice(r.e), y);
-        if (!RX_LER.test(nu.replace(/[()\[\],.;:–—-]|\be\b/g, " ").replace(/\s+/g, " ").trim())) texto(y, { item: o.item, vaga: par, sub: o.sub }); par = false;
+        if (!RX_LER.test(nu.replace(/[()\[\],.;:–—-]|\be\b/g, " ").replace(/\s+/g, " ").trim())) { texto(y, { item: o.item, vaga: par, linha: lin, sub: o.sub }); par = lin = false; }
         pd.forEach(r => verso(r));
       });
       continue;
@@ -225,56 +246,125 @@ function fluxo(ls, ctx0, base) {
       const antes = t.slice(0, q.index), depois = t.slice(q.index + q[0].length); let a = autorPerto(antes, depois), prox = 0;
       if (!a && !antes.trim() && !depois.replace(/[.\s]/g, "")) {
         const n = ls[i + 1], m = n && !n.feito && n.raw.match(new RegExp(`^\\s*(?:[–—-]+|\\()\\s*(${NOME})\\s*\\)?\\s*\\.?$`));
-        if (m) { a = { autor: m[1], a: 0, d: depois.length }; prox = 1; } else a = { autor: "", a: 0, d: depois.length };
+        if (m) { a = { autor: m[1], a: 0, d: depois.length }; prox = 1; } else if (U.length && U[U.length - 1].k === "v") a = { autor: "", a: 0, d: depois.length };
       }
       const uv = U[U.length - 1];
       if (a && !a.autor && uv && uv.k === "v" && B.parecido(q[1], uv.b, uv.vs) >= .3) { if (uv.fonte === "biblia") Object.assign(uv, { text: semNumV(q[1].trim(), uv.vs), version: "", fonte: "material" }); continue; }
+      if (a && !a.autor) a = null;
       if (a) { const x = antes.slice(0, a.a).trim(); if (x) texto(x, o); poe({ k: "q", t: q[1].trim(), autor: (a.autor || "").replace(/\s*\.$/, "") }); if (prox) ls[i + 1].feito = 1; const d = depois.slice(a.d).trim(); if (d) texto(d, {}); modo = ""; continue; }
     }
-    if (o.rot === "cit" || modo === "cit") { const m = t.match(new RegExp(`^(.*?)\\s*(?:[–—-]|\\()\\s*(${NOME})\\)?\\.?$`)); poe({ k: "q", t: semAspas(m ? m[1] : t), autor: m ? m[2] : "" }); modo = ""; continue; }
+    if (o.rot === "cit" || modo === "cit") { const m = t.match(new RegExp(`^(.*?)\\s*(?:[–—-]|\\()\\s*(${NOME})\\)?\\.?$`)); modo = ""; if (m) poe({ k: "q", t: semAspas(m[1]), autor: m[2] }); else texto(t, o); continue; }
     // orientação para o próprio pregador
     let m;
     if ((m = t.match(/^[(\[]\s*((?:pausa|pausar|perguntar|enfatizar|orar|lembrar|convidar|apelo|olhar|contar|mostrar)\b[^)\]]*)[)\]]\.?$/i))) { poe({ k: "k", t: up1(m[1]) }); continue; }
     if ((m = t.match(/^(perguntar|enfatizar|pausar|lembrar|convidar)\b(?:\s+(?:que|se|a todos))?[\s:–—-]+(.+)$/i)) && nw(t) <= 30) { poe({ k: "k", t: up1(m[1].toLowerCase()) + ": " + m[2] }); continue; }
-    if (/\?["”]?$/.test(t) && frases(t).length === 1 && nw(t) <= 25 && !/\b(?:n[eé]|n[aã]o [eé]|certo|t[aá]|am[eé]m|ok|viu)\?$/i.test(t) && !o.sub && U.length) { poe({ k: "k", t: "Perguntar: " + t }); continue; }
     texto(t, o);
   }
+  // referências só listadas ("Rm 5:8; Jo 14:15"): cada uma perto do trecho que fala dela
+  U.soltosR = (U.soltos || []).filter(r => !r.inv).map(r => ({ r, tx: r.tx || "" }));
   U.ctx = ctx; return U;
 }
 
 // Sequência → tópico no formato do aplicativo
 function montar(title, U) {
-  const p = { title, dev: "", subs: [], refs: [], quotes: [], tips: [], transition: "" };
-  const visto = [], repetida = f => { const n = norm(f); if (n.split(" ").length < 4) return false; if (visto.includes(n)) return true; visto.push(n); return false; };
-  const total = U.filter(u => u.k === "t").reduce((a, u) => a + nw(u.t), 0), max = total > 260 ? 34 : 24;
-  let g = null, dev = [], sub = "", abriu = false;
-  const fecha = () => { if (g) { let t = g.f.map(linhas).join("\n"); if (sub) { t = "**" + sub + "**\n" + t; sub = ""; } p.subs.push(t); g = null; } };
+  const p = { title, dev: "", subs: [], refs: [], quotes: [], tips: [], transition: "", fmt: 2 };
+  const visto = new Set(), nova = f => { const n = norm(f); if (n.split(" ").length < 6) return true; if (visto.has(n)) return false; visto.add(n); return true; };
+  const N = []; let g = null, sub = "";
+  const fecha = () => { if (g) { N.push({ t: (sub ? "**" + sub + "**\n" : "") + (g.item ? "• " : "") + g.f.join("\n") }); g = null; sub = ""; } };
+  const soltaSub = () => { if (sub) { N.push({ t: "**" + sub + "**" }); sub = ""; } };
   U.forEach(u => {
-    if (u.k === "t") {
-      if (u.sub) { fecha(); if (sub) p.subs.push("**" + sub + "**"); sub = u.t.replace(/[:.]$/, ""); abriu = true; return; }
-      const fs = frases(u.t).filter(f => !repetida(f)); if (!fs.length) return;
-      if (u.item) { fecha(); abriu = true; }
-      if (u.par) { fecha(); if (dev.length) abriu = true; }
-      fs.forEach(f => {
-        // abertura curta do tópico; o resto vira itens
-        if (!abriu && dev.length < 3 && nw(dev.join(" ")) + nw(f) <= 42) { dev.push(f); return; }
-        abriu = true;
-        if (g && (nw(g.f.join(" ")) + nw(f) > max || g.f.length >= 3)) fecha();
-        g ? g.f.push(f) : g = { f: [f] };
-      });
-      if (u.item) fecha();
-      return;
-    }
-    fecha(); abriu = abriu || u.k === "v" || dev.length > 0;
-    const after = p.subs.length;
+    if (u.k !== "t") { fecha(); soltaSub(); N.push({ u }); return; }
+    if (u.sub) { fecha(); soltaSub(); sub = u.t.replace(/:$/, "").replace(/\*/g, ""); return; }
+    const fs = frases(u.t).filter(nova); if (!fs.length) return;
+    if (u.item) { fecha(); soltaSub(); g = { f: fs, item: 1 }; fecha(); return; }
+    const w = nw(fs.join(" ")), tem = g ? nw(g.f.join(" ")) : 0;
+    // junta linhas curtas da mesma ideia; parágrafo separado por linha em branco continua separado
+    if (g && (g.item || u.vaga || (u.par ? tem + w > 28 : tem + w > 48))) fecha();
+    fs.forEach(f => { if (g && g.f.length && nw(g.f.join(" ")) + nw(f) > 48) fecha(); g ? g.f.push(f) : g = { f: [f] }; });
+  });
+  fecha(); soltaSub();
+  N.forEach((n, i) => {
+    if (n.t) { if (!i && !/^• /.test(n.t)) p.dev = n.t; else p.subs.push(n.t); return; }
+    const u = n.u, after = p.subs.length;
     if (u.k === "v") p.refs.push({ ref: u.ref, text: u.text, version: u.version, after, fonte: u.fonte });
     else if (u.k === "q") p.quotes.push({ text: u.t, author: u.autor, after });
     else if (u.k === "k") p.tips.push({ text: u.t, after });
     else if (u.k === "b") p.transition = (p.transition ? p.transition + " " : "") + u.t;
   });
-  fecha(); if (sub) p.subs.push("**" + sub + "**");
-  p.dev = dev.map(linhas).join("\n");
   return p;
+}
+
+/* ---------- ficha do estudo: informações que não são para pregar ---------- */
+const RX_FICHA = /^(?:[(\[]?continua[cç][aã]o (?:d[aeo]s?\b|["“]).*|parte \d+(?: de \d+)?|mensagem \d+(?: de \d+)?|s[eé]rie\b.{0,60}|(?:serm[aã]o|esbo[cç]o|estudo|prega[cç][aã]o|mensagem)(?: (?:completo|completa|expositiv[oa]|tem[aá]tic[oa]|textual|para (?:culto|c[eé]lula|jovens).*))?)$/i;
+const fimFrase = t => /[.!?…;,]["”’)]*$/.test(t);
+// Linha curta que funciona como cabeçalho, mesmo sem marcação (o negrito se perde ao colar).
+function ehCab(L, i) {
+  const o = L[i]; if (!o) return false; if (o.tipo && !o.item) return true; if (o.rot) return true; if (o.item) return false;
+  const a = L[i - 1], n = L[i + 1]; if (!n || nw(o.t) < 2 && !o.vaga || nw(o.t) > 13 || o.t.length > 90) return false;
+  if (/[.!?…;,:]$|[.!…]["”»]$|:\s*["“«]/.test(o.t) || /^["“«‘(]/.test(o.t) && !/["”»]\s+\S/.test(o.t) || /^[a-zà-ú]/.test(o.t) || B.refs(o.t).length) return false;
+  if (a && !o.vaga && !fimFrase(a.t) && !a.feito && !a.rot && !a.tipo) return false;
+  return n.item || fimFrase(n.t) && nw(n.t) >= 4 || !!n.rot;
+}
+function tiraFicha(L) {
+  const F = { fora: [], apoio: [], passagem: null, texto: null, minutos: 0 };
+  const nomeDe = o => pontas(o.resto ? o.t.slice(0, o.t.length - o.resto.length) : o.t).toLowerCase();
+  // vai até o próximo cabeçalho; se não houver um por perto, leva só o primeiro parágrafo
+  const bloco = i => { let j = i + 1, w = 0; while (j < L.length && !ehCab(L, j) && !L[j].feito && w <= 160 && j - i <= 6) { w += nw(L[j].t); j++; } return j < L.length && (ehCab(L, j) || L[j].feito) && w <= 160 ? j : L[i + 1] && !ehCab(L, i + 1) ? i + 2 : i + 1; };
+  const minutos = t => { const m = t.match(/(\d{1,3})(?:\s*(?:a|à|e|até|-|–|—)\s*(\d{1,3}))?\s*(?:min|’|')/i); if (m) F.minutos = +(m[2] || m[1]); };
+  const so = (t, R) => RX_LER.test(R.reduceRight((s, r) => s.slice(0, r.s) + s.slice(r.e), t).replace(RX_VER, " ").replace(/[()\[\];,.&:"“”–—-]|\be\b/g, " ").replace(/\s+/g, " ").trim());
+  // o texto do versículo colado logo abaixo da referência
+  const textoDe = (i, r) => { let ac = "", best = null; for (let j = i + 1; j < Math.min(L.length, i + 3 + r.vs.length); j++) { const o = L[j]; if (o.feito || o.rot || B.refs(o.t).length) break; ac += " " + o.raw.replace(/\*\*|__/g, ""); const y = semNumV(semAspas(ac), r.vs), q = nw(y) >= 4 ? B.parecido(y, r.b, r.vs) : 0; if (q >= .45 && (!best || q > best.q)) best = { q, y, j }; } if (!best) return ""; for (let j = i + 1; j <= best.j; j++) L[j].feito = 1; return best.y; };
+  let zona = true, conhecidas = 0;
+  for (let i = 0; i < L.length; i++) {
+    const o = L[i]; if (o.feito) continue; const t = o.resto || o.t, R = B.refs(t).filter(r => !r.inv);
+    if (o.rot === "ficha") {
+      const n = nomeDe(o); if (/tempo|dura/.test(n)) minutos(t); F.fora.push(n); o.feito = 1; conhecidas++;
+      if (!o.resto) { const j = bloco(i); for (let k = i + 1; k < j; k++) { if (/tempo|dura/.test(n)) minutos(L[k].t); L[k].feito = 1; } }
+      continue;
+    }
+    if (o.rot === "dado" && o.resto && (zona || i < 12)) { F.fora.push(nomeDe(o)); o.feito = 1; conhecidas++; continue; }
+    if (o.rot === "apoio" || zona && (o.rot === "passagem" || R.length && !o.rot && so(t, R))) {
+      let RR = R, k = i; o.feito = 1; conhecidas++;
+      if (!R.length) for (let j = i + 1; j < L.length && !L[j].feito && !L[j].rot; j++) { const q = B.refs(L[j].t).filter(r => !r.inv); if (!q.length) break; RR = RR.concat(q); L[j].feito = 1; k = j; if (o.rot === "passagem") break; }
+      RR.forEach((r, n) => { const tx = RR.length === 1 ? textoDe(k, r) : ""; if (o.rot !== "apoio" && !F.passagem && !n) { F.passagem = [r]; F.texto = tx; } else if (zona) F.apoio.push({ r, tx }); else { (o.soltos = o.soltos || []).push({ r, tx }); } });
+      if (o.soltos) { o.feito = 0; o.rot = ""; o.lista = 1; }
+      if (o.rot === "apoio") F.fora.push(nomeDe(o)); continue;
+    }
+    if (!zona) continue;
+    if (RX_FICHA.test(o.t)) { F.fora.push(o.t); o.feito = 1; conhecidas++; continue; }
+    // "Rótulo: valor" desconhecido no meio da ficha
+    const m = !o.rot && !o.forte && o.tipo !== "md" && o.t.match(/^([^:.!?]{3,32}):\s*(\S.*)$/);
+    if (m && conhecidas && nw(m[1]) <= 3 && nw(m[2]) <= 10 && !/[.!?]$/.test(m[2]) && !R.length) { F.fora.push(m[1].toLowerCase()); o.feito = 1; continue; }
+    if (nw(o.t) <= 12 && !o.forte && !o.rot && L.slice(i + 1, i + 5).some(x => ["ficha", "apoio", "passagem"].includes(x.rot))) continue;
+    if (nw(o.t) > 12 || o.forte || o.rot && o.rot !== "titulo" || ehCab(L, i)) zona = false;
+  }
+  F.fora = [...new Set(F.fora)]; return F;
+}
+
+/* ---------- cada versículo no momento da pregação em que ele fala do assunto ---------- */
+function sobrepoe(a, b) { return a.b === b.b && a.vs.some(x => b.vs.some(y => x[0] === y[0] && x[1] === y[1])); }
+function colocar(lista, pts, df, n) {
+  const semLugar = [];
+  lista.forEach(({ r, tx }) => {
+    const bib = B.passagem(r.b, r.vs); if (!bib && !tx) return;
+    if (pts.some(p => p.U.some(u => u.k === "v" && sobrepoe(u, r)))) return; // o pregador já o cita no lugar certo
+    const u = { k: "v", ref: B.nome(r), text: tx || bib.text, version: tx ? "" : bib.version, fonte: tx ? "material" : "biblia", b: r.b, vs: r.vs };
+    const V = new Set(B.todas(r.b, r.vs).flatMap(t => palavras(t)).filter(w => w.length > 3 && !PARA.has(w) || FORTE.has(w)).map(w => w.slice(0, 5))), livro = fold(B.livro(r.b)).replace(/^\d /, "");
+    let best = null;
+    pts.forEach((p, pi) => {
+      const T = new Set(palavras(p.x.title).map(w => w.slice(0, 5)));
+      p.U.forEach((x, k) => {
+        if (x.k !== "t" || x.sub) return; const W = new Set(palavras(x.t).filter(w => w.length > 3 && !PARA.has(w) || FORTE.has(w)).map(w => w.slice(0, 5)));
+        let nota = 0, c = 0; W.forEach(w => { if (V.has(w)) { nota += Math.log(1 + n / (df.get(w) || 1)); c++; } });
+        if (!c) return; nota /= Math.pow(W.size + 4, .35); T.forEach(w => { if (V.has(w)) nota += .9 * Math.log(1 + n / (df.get(w) || 1)); });
+        if (livro.length > 4 && fold(x.t).includes(livro)) nota += 4; if (p.tipo === "intro") nota *= .8;
+        if (!best || nota > best.nota) best = { nota, c, pi, k };
+      });
+    });
+    if (best && (best.c >= 2 || best.nota > 1.5)) { const U = pts[best.pi].U; U.splice(best.k, 0, u); }
+    else { const alvo = pts.find(p => p.tipo === "ponto") || pts[0]; if (alvo) { alvo.U.push(u); semLugar.push(u.ref); } }
+  });
+  return semLugar;
 }
 
 /* ---------- títulos tirados do próprio texto ---------- */
@@ -328,7 +418,7 @@ function pedido(g) {
 function organizar(material, guia) {
   const L = lerLinhas(material), avisos = [], ped = pedido(guia); if (!L.length) return { points: [], avisos };
   NOMES = new Set((String(material).match(/(?<=[a-zà-ú,] )[A-ZÀ-Ú][a-zà-ú]{2,}/g) || []).map(w => w.toLowerCase()));
-  let title = "", passage = null; const dados = [];
+  let title = "", passage = null; 
   const soRef = o => { const R = B.refs(o.resto || o.t).filter(r => !r.inv); if (!R.length) return null; const x = R.reduceRight((s, r) => s.slice(0, r.s) + s.slice(r.e), o.resto || o.t).replace(RX_VER, " ").replace(/[()\[\];,.&:"“”–—-]|\be\b/g, " ").replace(/\s+/g, " ").trim(); return RX_LER.test(x) ? R : null; };
 
   // título: rotulado, "# único", ou a primeira linha curta
@@ -338,12 +428,12 @@ function organizar(material, guia) {
     const h = L.filter(o => o.tipo === "md" && !o.rot), min = Math.min(...h.map(o => o.nivel));
     const um = h.filter(o => o.nivel === min);
     if (um.length === 1 && h.length > 1 && L.indexOf(um[0]) < 5) ti = L.indexOf(um[0]);
-    if (ti < 0) { const i = L.findIndex(o => !o.rot && !soRef(o)), o = L[i]; if (o && i < 5 && !["num", "rom", "ponto"].includes(o.tipo) && !o.item && o.t.length <= 90 && nw(o.t) <= 14 && !/[.;,]$/.test(o.t) && !/^["“«]/.test(o.t) && L.length > 1 && !RX_ORD.test(fold(o.t)) && (o.tipo || L[i + 1].vaga || L[i + 1].rot || soRef(L[i + 1]) || nw(L[i + 1].t) > 14 || L[i + 1].tipo)) ti = i; }
+    if (ti < 0) { const i = L.findIndex(o => !o.rot && !soRef(o)), o = L[i]; if (o && i < 5 && !["num", "rom", "ponto"].includes(o.tipo) && !o.item && o.t.length <= 90 && nw(o.t) <= 14 && !/[.;,]$/.test(o.t) && !/^["“«]/.test(o.t) && L.length > 1 && !RX_ORD.test(fold(o.t)) && (o.tipo || RX_FICHA.test(L[i + 1].t) || !i && fimFrase(L[i + 1].t) && !fimFrase(o.t) || L[i + 1].vaga || L[i + 1].rot || soRef(L[i + 1]) || nw(L[i + 1].t) > 14 || L[i + 1].tipo)) ti = i; }
     if (ti >= 0) title = L[ti].t;
   }
   title = semAspas(title.replace(/^(?:tema|t[ií]tulo|mensagem|estudo|prega[cç][aã]o|palavra|c[eé]lula|serm[aã]o)\s*[:–—-]\s*/i, "")); 
   if (ti >= 0) { L[ti].feito = 1; const R = B.refs(title).filter(r => !r.inv); if (R.length) { passage = R; title = pontas(title.slice(0, R[0].s).replace(/[(\[]\s*$/, "") + title.slice(R[R.length - 1].e).replace(/^\s*[)\]]/, "")) || title; } }
-  L.forEach(o => { if (o.rot === "dado" && o.resto && !o.feito && L.indexOf(o) < 12) { o.feito = 1; dados.push(o.t); } });
+  const ficha = tiraFicha(L); if (ficha.passagem) passage = ficha.passagem;
 
   // que tipo de marcação o pregador usou para os tópicos?
   const viva = L.filter(o => !o.feito), cand = o => !o.rot && !o.item && !soRef(o), corpo = i => { const n = viva[i + 1]; return !!n; };
@@ -353,16 +443,19 @@ function organizar(material, guia) {
   const forca = f => { tenta(f); if (head && head.c < Math.ceil(head.h.length / 2)) { const g = head; head = null; return g; } return null; };
   tenta(o => o.forte === "ponto");
   const niveis = [...new Set(viva.filter(o => o.tipo === "md" && cand(o)).map(o => o.nivel))].sort(); niveis.forEach(n => tenta(o => o.tipo === "md" && o.nivel === n));
-  const g1 = head ? null : forca(o => o.forte === "rom"), g2 = head ? null : forca(o => o.forte === "num" && nw(o.t) <= 45);
+  const g1 = head ? null : forca(o => o.forte === "rom"), g2 = head ? null : (() => {
+    const N = viva.filter(o => cand(o) && o.forte === "num"), comCorpo = N.filter(o => { const n = viva[viva.indexOf(o) + 1]; return n && n.forte !== "num"; }), cad = []; comCorpo.forEach(o => { if (o.num === cad.length + 1) cad.push(o); });
+    const ok = cad.length >= 2 ? new Set(cad) : null; return forca(o => o.forte === "num" && nw(o.t) <= 45 && (!ok || ok.has(o)));
+  })();
   tenta(o => o.tipo === "alta" && !/[.]$/.test(o.t)); tenta(o => o.tipo === "neg"); tenta(o => o.tipo === "emoji");
-  if (!head) tenta((o, i) => !o.tipo && o.vaga && o.t.length <= 70 && nw(o.t) <= 10 && !/[.!?;,:"”]$/.test(o.t) && !/^["“(]/.test(o.t) && viva[i + 1] && !(viva[i + 1].vaga && nw(viva[i + 1].t) <= 10) && !RX_FIM.test(fold(o.t)));
+  if (!head) tenta((o, i) => !o.tipo && !o.rot && ehCab(viva, i) && viva[i + 1] && !viva[i + 1].item && !RX_FIM.test(fold(o.t)));
   if (!head) head = g1 || g2;
 
   // secções
   const sec = [{ tipo: "pre", title: "", ls: [] }]; const nova = (tipo, title) => { sec.push({ tipo, title, ls: [] }); return sec[sec.length - 1]; };
   viva.forEach(o => {
     const S = sec[sec.length - 1];
-    if (o.rot === "intro" || o.rot === "fim") { const x = nova(o.rot, o.tipo === "md" && !rotulo(o.t) ? o.t : ""); if (o.resto) x.ls.push({ ...o, rot: "", resto: "", t: o.resto, raw: o.resto, vaga: false, tipo: "" }); return; }
+    if (o.rot === "intro" || o.rot === "fim") { const x = nova(o.rot, o.tipo === "md" && !rotulo(o.t) ? o.t : ""); if (o.resto) { const curto = nw(o.resto) <= 12 && !/[.;,]$/.test(o.resto) && !B.refs(o.resto).length; if (curto && o.rot === "fim") x.title = o.resto; else x.ls.push({ ...o, rot: "", resto: "", t: o.resto, raw: o.resto, vaga: false, tipo: "", sub: curto }); } return; }
     if (o.rot === "apelo" && !o.resto && S.tipo !== "fim" && viva.indexOf(o) > viva.length * .6) { const x = nova("fim", ""); x.ls.push(o); return; }
     if (o.rot === "passagem" && !passage) { const R = soRef(o) || (o.resto && B.refs(o.resto).filter(r => !r.inv)); if (R && R.length) passage = R; }
     if (head && head.s.has(o)) {
@@ -378,6 +471,7 @@ function organizar(material, guia) {
     if (!o.item && !o.rot && !soRef(o) && head && ["md", "alta", "neg"].includes(o.tipo) && nw(o.t) <= 14) o.sub = true;
     if (o.tipo === "emoji" && head && !o.rot) o.item = true;
     if (o.forte && head && !head.s.has(o)) o.item = true;
+    if (!o.tipo && !o.rot && !o.item && !o.lista && head && ehCab(viva, viva.indexOf(o))) o.sub = true;
     S.ls.push(o);
   });
 
@@ -420,25 +514,32 @@ function organizar(material, guia) {
   const pnome = passage ? [...new Set(passage.map(B.nome))].join("; ") : "";
 
   const ctxBase = passage ? { b: passage[0].b, c: passage[0].vs[0][0] } : null;
-  let pts = []; const abre = [];
+  let pts = []; const abre = { tipo: "intro", x: { title: "Introdução" }, U: [], soltosR: [] };
   sec.forEach(x => {
-    const U = fluxo(x.ls, ctxBase, passage && passage[0]);
-    if (x.tipo === "pre" || x.tipo === "intro") abre.push(...U); else if (U.length || x.title) pts.push({ tipo: x.tipo, x, U });
+    const U = fluxo(x.ls, ctxBase, passage && passage[0]), so = U.soltosR;
+    if (x.tipo === "pre" || x.tipo === "intro") { abre.U.push(...U); abre.soltosR.push(...so); } else if (U.length || x.title || so.length) pts.push({ tipo: x.tipo, x, U, soltosR: so });
   });
   // duas conclusões (ex.: "Conclusão" e "Apelo") viram uma só
-  const fins = pts.filter(p => p.tipo === "fim"); if (fins.length > 1) { fins.slice(1).forEach(f => fins[0].U.push(...f.U)); pts = pts.filter(p => p.tipo !== "fim" || p === fins[0]); }
+  const fins = pts.filter(p => p.tipo === "fim"); if (fins.length > 1) { fins.slice(1).forEach(f => { if (f.x.title) fins[0].U.push({ k: "t", t: f.x.title, sub: true }); fins[0].U.push(...f.U); fins[0].soltosR.push(...f.soltosR); }); pts = pts.filter(p => p.tipo !== "fim" || p === fins[0]); }
   if (fins.length) { pts = pts.filter(p => p !== fins[0]); pts.push(fins[0]); }
 
-  // a leitura principal abre a mensagem, mesmo que só a referência tenha sido escrita
-  const tem = passage && (abre.some(u => u.k === "v" && passage.some(r => u.ref === B.nome(r))) || pts.some(p => p.U.some(u => u.k === "v" && passage.some(r => u.ref === B.nome(r)))));
-  if (passage && !tem) abre.unshift(...passage.filter(r => r.vs.length <= 45).map(r => ({ k: "v", ref: B.nome(r), text: B.texto(r.b, r.vs), version: B.sigla(), fonte: "biblia" })));
-  let intro = ""; const txt = abre.filter(u => u.k === "t"), soV = abre.every(u => u.k === "v");
+  // versículos: listados num tópico ficam nele; "textos de apoio" vão para onde o assunto aparece
+  const df = new Map(), todos = [abre, ...pts]; let nu = 1; todos.forEach(p => p.U.forEach(u => { if (u.k !== "t") return; nu++; new Set(palavras(u.t).map(w => w.slice(0, 5))).forEach(w => df.set(w, (df.get(w) || 0) + 1)); }));
+  todos.forEach(p => { if (p.soltosR.length) { const semT = !p.U.some(u => u.k === "t"); if (semT) p.soltosR.forEach(({ r, tx }) => { const b = B.passagem(r.b, r.vs); if (b || tx) p.U.push({ k: "v", ref: B.nome(r), text: tx || b.text, version: tx ? "" : b.version, fonte: tx ? "material" : "biblia", b: r.b, vs: r.vs }); }); else colocar(p.soltosR, [p], df, nu); } });
+  // a leitura principal: onde o pregador a cita; senão, fechando a introdução
+  const principal = passage ? passage.map(r => ({ r, tx: passage.length === 1 && ficha.texto || "" })) : [];
+  principal.forEach(({ r, tx }) => {
+    if (todos.some(p => p.U.some(u => u.k === "v" && u.ref === B.nome(r)))) { if (tx) todos.forEach(p => p.U.forEach(u => { if (u.k === "v" && u.ref === B.nome(r) && u.fonte === "biblia") Object.assign(u, { text: tx, version: "", fonte: "material" }); })); return; }
+    const b = B.passagem(r.b, r.vs); if (!tx && (!b || r.vs.length > 45)) return;
+    const u = { k: "v", ref: B.nome(r), text: tx || b.text, version: tx ? "" : b.version, fonte: tx ? "material" : "biblia", b: r.b, vs: r.vs };
+    if (abre.U.length) abre.U.push(u); else if (pts.length) pts[0].U.unshift(u); else abre.U.push(u);
+  });
+  const corpo2 = [...pts, ...(abre.U.some(u => u.k === "t") ? [abre] : [])];
+  const semLugar = colocar(ficha.apoio.filter(a => !(passage && a.r.b === passage[0].b && B.nome(a.r) === B.nome(passage[0]))), corpo2.length ? corpo2 : [abre], df, nu);
+  if (semLugar.length) avisos.push("Não achei no texto onde entra: " + semLugar.join("; ") + ". Coloquei no fim do primeiro tópico; mude se precisar.");
+
   const out = [];
-  if (abre.length) {
-    if (soV && pts.length) pts[0].U.unshift(...abre.filter(u => !pts[0].U.some(v => v.k === "v" && v.ref === u.ref)));
-    else if (pts.length && abre.every(u => u.k === "t" && !u.item) && txt.reduce((a, u) => a + nw(u.t), 0) <= 45) intro = txt.map(u => u.t).join("\n");
-    else out.push(montar("Introdução", abre));
-  }
+  if (abre.U.length) out.push(montar("Introdução", abre.U));
   pts.forEach(p => {
     let t = p.x.title; const f = p.tipo === "fim";
     if (f) t = /^conclus/i.test(t) ? t : t ? "Conclusão: " + t : "Conclusão";
@@ -449,17 +550,16 @@ function organizar(material, guia) {
   // sem conclusão no material: retoma os tópicos, só com as palavras do pregador
   if (out.length && !fins.length) {
     const r = out.filter(p => p.title !== "Introdução");
-    out.push({ title: "Conclusão", dev: r.length > 1 ? "Relembrando o que vimos hoje:" : "", subs: r.length > 1 ? r.map(p => p.title.replace(/…$/, "")) : [title || r[0] && r[0].title || "Encerramento"], refs: [], quotes: [], tips: [], transition: "" });
+    out.push({ title: "Conclusão", dev: r.length > 1 ? "Relembrando o que vimos hoje:" : "", fmt: 2, subs: r.length > 1 ? r.map(p => "• " + p.title.replace(/…$/, "")) : [title || r[0] && r[0].title || "Encerramento"], refs: [], quotes: [], tips: [], transition: "" });
     avisos.push("Seu material não tinha conclusão. Montei uma retomando os tópicos: complete com o seu apelo.");
   }
-  out.forEach((p, i) => { const nx = out[i + 1]; if (!nx || p.transition) return; const q = t => t.replace(/[.…]+$/, ""); p.transition = /^conclus/i.test(nx.title) ? "Vamos concluir." : p.title === "Introdução" ? "Vamos ver: " + q(nx.title) : `Vimos: ${q(p.title)}.\nAgora vamos ver: ${q(nx.title)}`; });
+  out.forEach((p, i) => { const nx = out[i + 1]; if (nx && !p.transition) p.transition = /^conclus/i.test(nx.title) ? "Vamos concluir." : "Agora vamos ver: " + nx.title.replace(/[.…]+$/, ""); });
   if (ped.semPerg) out.forEach(p => p.tips = []);
   if (!title) { const m = String(material).slice(0, 1500).match(/\b(?:falar|falando|meditar|refletir|pregar|conversar|tema(?: de hoje)? [eé])\s+(?:(?:com|pra|para)\s+(?:voc[eê]s?|a igreja|os irm[aã]os)\s+)?(?:hoje\s+)?(?:sobre|acerca de|a respeito de)\s+([^.,;:!?\n]{3,60})/i); if (m) { const c = m[1].split(/\s(?:porque|que|pois|e eu|ent[aã]o|mas|onde|quando)\s/)[0].trim().split(/\s+/).slice(0, 8); while (c.length > 1 && new RegExp(`^(?:${LIG})$`).test(fold(c[c.length - 1]))) c.pop(); title = up1(c.join(" ")); } }
   if (caixaAlta(title)) title = desalta(title);
   if (!title) { const fs = viva.flatMap(o => frases(o.t)); const g = { n: 1, df: new Map() }; title = tituloDoTexto(fs, g).t.replace(/…$/, ""); }
   if (ped.n && head && ped.n !== head.h.length) avisos.push(`Seu material já vem dividido em ${head.h.length} tópicos, então mantive a sua divisão.`);
-  if (dados.length) avisos.push("Deixei fora da pregação: " + dados.join(" · "));
-  return { title, passage: pnome, intro, conclusion: "", avisos, points: out };
+  return { title, passage: pnome, intro: "", conclusion: "", avisos, points: out, fora: ficha.fora, minutos: ficha.minutos };
 }
 
 const API = { organizar };

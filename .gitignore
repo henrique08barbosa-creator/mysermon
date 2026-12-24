@@ -3,3 +3,5 @@ node_modules/
 # original usado como referência e backups pessoais: não publicar
 App de Pregação.html
 *backup*.json
+# prints do usuário
+Captura*

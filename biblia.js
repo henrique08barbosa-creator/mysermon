@@ -1,16 +1,16 @@
 /* Bíblia offline: referências em português e texto completo (leitor vindo do SlidesCreator). */
 (() => {
 const TRADS={liv:'Bíblia Livre',bpm:'Bíblia Portuguesa Mundial',nbv:'Nova Bíblia Viva'},SIGLA={liv:'Livre',bpm:'BPM',nbv:'NBV'};
-let BIBS={},BIB=null,trad='liv';
+let BIBS={},BIB=null,trad='bpm';
 async function abre(k){const r=await fetch('dados/'+k+'.json.gz');if(!r.ok)throw new Error('biblia '+r.status);const b=await r.arrayBuffer(),u=new Uint8Array(b);
   if(u[0]!=0x1f||u[1]!=0x8b)return JSON.parse(new TextDecoder().decode(u));
   return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).json()}
 let carga=null;
 // As três ajudam a reconhecer um versículo colado; a escolhida preenche os que faltam.
-function carregar(k){const usa=()=>{trad=TRADS[k]?k:'liv';BIB=BIBS[trad]||Object.values(BIBS)[0]};
+function carregar(k){const usa=()=>{trad=TRADS[k]?k:'bpm';BIB=BIBS[trad]||Object.values(BIBS)[0]};
   carga=carga||(async()=>{const ks=Object.keys(TRADS),v=await Promise.allSettled(ks.map(abre));ks.forEach((x,i)=>{if(v[i].status=='fulfilled')BIBS[x]=v[i].value});if(!Object.keys(BIBS).length)throw new Error('biblia')})().catch(e=>{carga=null;throw e});
   return carga.then(usa)}
-function usarDados(o,k){BIBS=o;trad=k||'liv';BIB=o[trad]}
+function usarDados(o,k){BIBS=o;trad=k||'bpm';BIB=o[trad]}
 
 // nome | nomes por extenso | abreviações (sem acento). '#' = livro numerado (1, 2 ou 3).
 const LIVROS=`Gênesis|genesis|gn,gen
@@ -145,10 +145,15 @@ const radical=w=>w.length>5?w.slice(0,5):w,toks=s=>palavras(s).map(radical);
 // Quanto um trecho se parece com o versículo (0 a 1), na tradução mais próxima.
 function parecido(t,b,vs){const A=toks(t);if(A.length<3)return 0;let best=0;
   Object.values(BIBS).forEach(B=>{const V=vs.flatMap(([c,v])=>toks(vde(B,b,c,v)));if(!V.length)return;const n=new Map();V.forEach(w=>n.set(w,(n.get(w)||0)+1));let k=0;A.forEach(w=>{const q=n.get(w);if(q){k++;n.set(w,q-1)}});best=Math.max(best,2*k/(A.length+V.length))});return best}
-function texto(b,vs){const p=vs.map(([c,v])=>vtext(b,c,v)).filter(Boolean);return arruma(p.join(' '))}
+// Regra: o texto sai inteiro e literal de uma única tradução, a escolhida; só se ela não trouxer
+// algum versículo (ex.: Atos 8:37) usa outra, com o nome certo. Nunca mistura nem adivinha.
+function passagem(b,vs){for(const k of [trad,...Object.keys(BIBS).filter(x=>x!=trad)]){const p=vs.map(([c,v])=>vde(BIBS[k],b,c,v));if(p.length&&p.every(Boolean))return{text:arruma(p.join(' ')),version:SIGLA[k]}}return null}
+function texto(b,vs){const p=passagem(b,vs);return p?p.text:''}
 // "João 3:16" → {ref,text,version}; null se não reconhecer
-function buscar(ref){const R=refs(String(ref||'')).filter(r=>!r.inv);if(!R.length)return null;const t=R.map(r=>texto(r.b,r.vs)).filter(Boolean).join(' ');return t?{ref:R.map(r=>nome(r)).join('; '),text:t,version:SIGLA[trad]}:null}
+function buscar(ref){const s=String(ref||''),T=refs(s);if(!T.length||T.some(r=>r.inv))return null;
+  const sobra=T.reduceRight((x,r)=>x.slice(0,r.s)+x.slice(r.e),s);if(/\d/.test(sobra))return null;
+  const P=T.map(r=>passagem(r.b,r.vs));if(P.some(x=>!x)||new Set(P.map(x=>x.version)).size>1)return null;return{ref:T.map(nome).join('; '),text:P.map(x=>x.text).join(' '),version:P[0].version}}
 const nome=r=>(r.cap?NOME[r.b]+' '+r.vs[0][0]:rotulo(r.b,r.vs)).replace(/^Salmos /,'Salmo ');
-const API={carregar,usarDados,refs,nome,texto,parecido,buscar,fold,palavras,toks,TRADS,sigla:()=>SIGLA[trad]};
+const API={carregar,usarDados,refs,nome,texto,passagem,todas:(b,vs)=>Object.values(BIBS).map(B=>vs.map(([c,v])=>vde(B,b,c,v)).join(' ')),livro:b=>NOME[b],parecido,buscar,fold,palavras,toks,TRADS,sigla:()=>SIGLA[trad]};
 if(typeof module!='undefined')module.exports=API;else window.BIBLIA=API;
 })();
