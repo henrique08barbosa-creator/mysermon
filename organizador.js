@@ -456,6 +456,25 @@ function dividir(S, k) {
 /* ---------- pedido do pregador ---------- */
 const NUMS = { um: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8 };
 const RX_DINA = /\b(?:dinamic[ao]s?|dinamismo|interativ[ao]s?|interac(?:ao|oes)|interag\w*|participac(?:ao|oes)|particip(?:e|em|ar|ando|ativa)|envolv\w+|engaj\w+|animad[ao]|(?:menos|nao)\s+(?:\w+\s+){0,3}(?:parad[ao]|monoton[ao]|cansativ[ao]|chat[ao])|prend\w+ (?:mais )?a atencao|(?:mexer?|conversar?|falar?) com (?:o povo|a galera|a igreja|o pessoal|os jovens))\b/;
+// Direcionamentos que o app reconhece, do jeito que o pregador fala.
+const RX = {
+  curta: /\b(?:curt[ao]|curtinh[ao]|objetiv[ao]|enxut[ao]|resum(?:id[ao]|a|e|ir)|sint\w+|rapid[ao]|direto ao ponto|encurt\w+|menor|breve|simples|so (?:o essencial|topicos))\b/,
+  confronta: /\b(?:confront\w+|firme|fort[ei]s?(?! frases)|diret[ao](?! ao ponto)|exort\w+|corretiv\w+|corrig\w+|dur[ao]|sacud\w+|impact\w+|desafi\w+|provoc\w+|profetic[ao]|avivamento)\b/,
+  acolhe: /\b(?:acolh\w+|consol\w+|encoraj\w+|animar|motivador\w*|motivacional|esperancos[ao]|esperanca|amoros[ao]|leve|conforto|confortar|carinhos[ao]|luto|cansad[ao]s|feridos?)\b/,
+  versiculos: /\b(?:mais (?:\w+ )?(?:versiculos?|biblic[ao]|biblia|textos? biblicos?|base biblica|referencias?)|(?:adicion\w+|coloque|colocar|acrescent\w+|inclu\w+) (?:\w+ )?versiculos?|base biblica|embasamento|aprofund\w+|profund[ao]|teologic[ao]|expositiv[ao])\b/,
+  menosV: /\bmenos versiculos?\b/,
+  ilustra: /\b(?:ilustrac(?:ao|oes)|ilustr(?:e|ar|ativa)|exemplos?|historias?|analogias?)\b/,
+  aplica: /\b(?:pratic[ao]s?|aplicac(?:ao|oes)|aplicavel|dia a dia|passos? praticos?|cotidiano|vida real|desafio da semana)\b/,
+  apelo: /\b(?:apelo|evangelistic[ao]|evangelismo|visitantes?|nao convertidos|nao crentes|salvacao|aceitar jesus|conversao|chamada ao altar)\b/,
+  recap: /\b(?:recapitul\w+|relembr\w+|revis(?:ao|ar)|resum[oa] (?:no|na|ao) (?:final|fim|conclusao)|retom\w+)\b/,
+  abre: /\b(?:(?:abertura|introducao|comeco|inicio) (?:\w+ )?(?:forte|impactante|marcante|diferente|com pergunta|chamativ[ao]|que prend\w+)|(?:comec\w+|abr(?:a|ir)|inici\w+) (?:\w+ )?(?:com|forte)|gancho)\b/,
+  jovens: /\b(?:jovens|jovem|adolescentes?|teens?|juventude)\b/,
+  celula: /\b(?:celulas?|grupo pequeno|pequeno grupo|gc|pgm?|discipulado)\b/,
+  oracao: /\b(?:(?:termin\w+|encerr\w+|finaliz\w+|final|momento) (?:\w+ )?(?:com |em |de )?(?:uma )?oracao|orar no final|oracao (?:no|ao) final)\b/,
+  lembra: /\b(?:lembretes?|pausas?|orientac(?:ao|oes)|dicas?|como falar|enfase|entonacao)\b/,
+  tudo: /\b(?:complet(?:a|ona|inha)|caprich\w+|use tudo|tudo que|todas as opcoes|inteligente|no maximo|surpreend\w+)\b/,
+};
+const chavesDe = t => palavras(t).filter(w => w.length > 2 && !PARA.has(w)).map(w => w.slice(0, 6));
 const QT = "(\\d{1,2}|uma?|dois|duas|tres|quatro|cinco|seis|sete|oito)";
 function pedido(g) {
   const f = fold(String(g || "")), num = x => NUMS[x] || (x === "uma" ? 1 : +x) || 0;
@@ -471,8 +490,25 @@ function pedido(g) {
   // "mais dinâmica", "que envolva a galera", "não quero uma palavra parada"…
   o.dina = RX_DINA.test(f) && !/\b(?:menos|nao (?:quero|precisa|deixe|seja|faca|coloque)|sem)\s+(?:\w+\s+){0,3}(?:dinamic|interac|interativ|participac|engaj)/.test(f);
   if (o.dina && !o.semPerg) { o.perg = o.perg || { total: false, mais: false, so: [], intro: true, fim: true, n: 0 }; if (!o.perg.n) { o.perg.n = 2; o.perg.mais = false; } }
+  // "sem contexto", "tire as ilustrações": sai; o resto do pedido é o que entra
+  const TIPO = "(?:contextos?|ilustrac(?:ao|oes)|historias?|aplicac(?:ao|oes)|interac(?:ao|oes)|citac(?:ao|oes)|autores|pontes?|transic(?:ao|oes)|lembretes?|versiculos?|apelo)", NEG = new RegExp(`\\b(?:sem|tir(?:e|a|ar)|remov(?:a|er)|nao (?:quero|coloque|use|precisa(?: de)?|ponha))\\s+(?:(?:o|a|os|as|nenhum|nenhuma|mais|ter|de|colocar)\\s+)*${TIPO}(?:\\s*(?:,|e|nem|ou)\\s*(?:sem\\s+)?(?:o |a |os |as )?${TIPO})*(?!\\s+(?:que|sobre|d[aeo]s?)\\b)`, "g");
+  const fora = (f.match(NEG) || []).join(" "), y = f.replace(NEG, " ").replace(/\b(?:sem|menos|nao)\s+(?:(?:quero|queria|precisa|seja|fique|deixe|faca|coloque|ser|ficar|uma?|palavra|mensagem|muito|tao|tanto|mais|nada|de|o|a)\s+)*(?!versiculos?)[a-z]+/g, " "), semAbre = y.replace(RX.abre, " ").replace(/\bapelo (?:bem |mais )?forte\b/g, "apelo"), tem = x => x.test(x === RX.confronta ? semAbre : y);
+  o.sem = [["Contexto", /contexto/], ["Ilustração", /ilustrac|historia/], ["Aplicação", /aplicac/], ["Interação", /interac/], ["citações", /citac|autor/], ["pontes", /ponte|transic/], ["lembretes", /lembrete/], ["versículos", /versic/], ["Apelo", /apelo/]].filter(([, x]) => x.test(fora)).map(x => x[0]);
+  const tudo = tem(RX.tudo); Object.keys(RX).forEach(k => { if (k !== "tudo") o[k] = tem(RX[k]) || tudo && ["versiculos", "ilustra", "aplica", "recap", "apelo", "abre"].includes(k); });
+  if (o.menosV) o.versiculos = false; if (o.sem.includes("versículos")) o.versiculos = o.menosV = o.acolhe = false; if (o.sem.includes("Ilustração")) o.ilustra = false; if (o.sem.includes("Aplicação")) o.aplica = false; if (o.sem.includes("Apelo")) o.apelo = false; if (o.sem.includes("lembretes")) o.lembra = false;
+  if (o.jovens || tudo) { o.dina = true; if (o.jovens) o.aplica = !o.sem.includes("Aplicação"); } if (o.sem.includes("Interação")) o.dina = false;
+  if (o.dina && !o.semPerg) { o.perg = o.perg || { total: false, mais: false, so: [], intro: true, fim: true, n: 0 }; if (!o.perg.n) { o.perg.n = 2; o.perg.mais = false; } }
+  const mt = f.match(/\b(\d{1,3})(?:\s*(?:a|ate|-)\s*(\d{1,3}))?\s*(?:min|minutos?)\b/); o.min = mt ? +(mt[2] || mt[1]) : 0;
+  const tt = String(g || "").match(/t[ií]tulo\s*(?:para|como|:|ser[aá]?|deve ser)?\s*[:“"']+\s*([^”"'\n;]{3,80})/i); o.titulo = tt ? tt[1].trim() : "";
+  // partes do material: "tire a parte sobre…", "tire o tópico 3", "foque em…"
+  const CL = String(g || "").split(/[.;\n]+|,(?!\d)/).map(x => x.trim()).filter(Boolean); o.tirar = []; o.foco = []; o.nTirar = [];
+  const usados = new Set(); CL.forEach(c => { const z = fold(c); let m;
+    if ((m = z.match(/\b(?:tir(?:e|a|ar)|remov(?:a|er)|exclu(?:a|ir)|cort(?:e|ar))\s+(?:o\s+)?(?:topico|ponto)\s+(\d{1,2})\b/))) { o.nTirar.push(+m[1]); usados.add(c); }
+    else if ((m = z.match(/\b(?:tir(?:e|a|ar)|remov(?:a|er)|exclu(?:a|ir)|cort(?:e|ar)|nao (?:fale|falar|inclua))\s+(?:(?:a|o|as|os)\s+)?(?:(?:parte|trecho|historia|paragrafo|frase)s?\s+)?(?:(?:que\s+fal\w+|sobre|d[aeo]s?|em)\s+)+(.{3,60})$/)) && !z.match(NEG)) { o.tirar.push({ c, k: chavesDe(m[1]) }); usados.add(c); }
+    else if ((m = z.match(/\b(?:foqu\w+|foco|focad[ao]|focar|enfas\w+|enfatiz\w+|(?:fal\w+|puxe?|reforc\w+)\s+mais)\s+(?:(?:mais|na parte|n[ao]s?|em|sobre|d[aeo]s?|a|o|as|os)\s+)*(.{2,60})$/)) && chavesDe(m[1]).length) { o.foco.push({ c, k: chavesDe(m[1]) }); usados.add(c); } });
   // o que o app não sabe fazer é dito, nunca ignorado em silêncio
-  o.nao = String(g || "").split(/[.;\n]+/).map(x => x.trim()).filter(x => nw(x) >= 2 && !RX_DINA.test(fold(x)) && !/pergunt|intera[cç]|interativ|participa[cç]|lembrete/i.test(x) && !/\b(?:\d{1,2}|um|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito)\s+(?:pontos?|t[oó]picos?|partes?)\b/i.test(x));
+  const FILTRO = /\b(?:quero|queria|gostaria|por favor|uma?|a|o|os|as|palavra|mensagem|pregacao|que|seja|fique|deixe|deixa|faca|ela|ele|mais|com|para|pra|de|da|do|e|bem|muito|ser|ficar|mim|app|favor|por|preciso|algo|assim|tambem|em|cada|topicos?|pontos?|menos|na|no|introducao|conclusao|pelo|adicion\w+|coloque|colocar|ponha|crie|inclua)\b/g;
+  o.nao = CL.filter(c => { const z = fold(c); if (usados.has(c) || NEG.test(z) | (NEG.lastIndex = 0) || RX_DINA.test(z) || Object.values(RX).some(x => x.test(z)) || /pergunt|lembrete|minuto|\bmin\b|titulo/.test(z) || /\b(?:\d{1,2}|um|dois|duas|tres|quatro|cinco|seis|sete|oito)\s+(?:pontos?|topicos?|partes?)\b/.test(z)) return false; return (z.replace(FILTRO, " ").match(/[a-z]{3,}/g) || []).length > 0; });
   return o;
 }
 
@@ -499,6 +535,65 @@ const TEMAS = [
   ["dinheiro|riqueza|bens|dizimo|oferta", "O dinheiro tem servido você ou você tem servido o dinheiro?", "O que você teria mais dificuldade de entregar a Deus?"],
   ["biblia|escrituras", "Quanto da Bíblia você conhece por você mesmo, e não só pelo que ouviu?", "A última vez que a Palavra confrontou você, o que você fez?"],
 ].map(([k, ...q]) => ({ rx: new RegExp(`^(?:${k})$`), q }));
+// Na mesma ordem dos temas: versículos (o texto vem sempre da Bíblia do app), passo prático e história bíblica.
+const APOIO = [
+  ["Efésios 4:32|Colossenses 3:13|Mateus 6:14-15", "Escolha uma pessoa, ore por ela pelo nome e dê hoje o primeiro passo do perdão.", "José perdoou os irmãos que o venderam. Ele viu que Deus transformou o mal em bem (Gênesis 50:20)."],
+  ["Isaías 41:10|Josué 1:9|Salmo 56:3", "Escreva o seu maior medo e entregue a Deus em oração todos os dias desta semana.", "Pedro andou sobre as águas. Quando reparou no vento, teve medo e começou a afundar, e Jesus o segurou (Mateus 14:29-31)."],
+  ["João 16:33|Salmo 46:1|2 Coríntios 4:17", "Conte a alguém de confiança o que você está passando e peça oração ainda hoje.", "Paulo e Silas, presos e feridos, oravam e cantavam a Deus por volta da meia-noite (Atos 16:25)."],
+  ["Filipenses 4:6|1 Tessalonicenses 5:17|Mateus 6:6", "Separe um horário fixo para orar e cumpra por sete dias.", "Daniel orava três vezes por dia. Nem a ameaça da cova dos leões fez com que ele parasse (Daniel 6:10)."],
+  ["Tiago 1:22|1 Samuel 15:22|Lucas 6:46", "Pegue uma coisa que Deus já falou com você e obedeça hoje, sem adiar.", "Noé construiu a arca por causa de algo que ainda não se via. Ele creu e obedeceu (Hebreus 11:7)."],
+  ["Lucas 16:10|Colossenses 3:23|1 Coríntios 10:31", "Escolha um hábito pequeno, como orar ao acordar, e seja fiel nele esta semana.", "Davi estava cuidando das ovelhas quando mandaram chamá-lo para ser ungido rei (1 Samuel 16:11-13)."],
+  ["Lamentações 3:22-23|2 Timóteo 2:13|Filipenses 1:6", "Volte hoje para aquilo que você abandonou com Deus: a oração, a Palavra ou a comunhão.", "O filho voltou pensando em ser só mais um empregado. O pai correu, abraçou e o recebeu como filho (Lucas 15:19-24)."],
+  ["1 João 1:9|Provérbios 28:13|Atos 3:19", "Confesse a Deus, pelo nome, o pecado que você tem escondido. Se precisar, procure ajuda.", "Davi escondeu o pecado até Natã dizer: “Você é esse homem”. Então ele confessou (2 Samuel 12:7-13)."],
+  ["Efésios 2:8-9|Tito 2:11|Romanos 5:8", "Agradeça hoje por algo que você recebeu de Deus sem merecer.", "O ladrão na cruz não tinha mais o que oferecer. Ele só pediu, e Jesus prometeu o paraíso (Lucas 23:42-43)."],
+  ["1 João 4:19|João 3:16|Romanos 8:38-39|1 João 3:18", "Mostre o amor de Deus a alguém hoje com uma atitude, não só com palavras.", "Jesus lavou os pés dos discípulos, mesmo sabendo quem iria traí-lo (João 13:5-11)."],
+  ["Provérbios 3:5-6|Hebreus 11:1|2 Coríntios 5:7", "Dê esta semana um passo que só faz sentido para quem confia em Deus.", "Abraão saiu sem saber para onde ia, porque Deus o chamou (Hebreus 11:8)."],
+  ["1 Tessalonicenses 5:18|Salmo 103:2|Colossenses 3:15", "Anote três motivos de gratidão por dia durante esta semana.", "Jesus curou dez leprosos, mas só um voltou para agradecer (Lucas 17:12-17)."],
+  ["Josué 24:15|Salmo 127:1|Efésios 6:4", "Reúna a sua casa esta semana para orar, nem que seja por cinco minutos.", "O carcereiro de Filipos creu, e a casa inteira se alegrou com ele (Atos 16:33-34)."],
+  ["Efésios 2:10|1 Pedro 4:10|Marcos 10:45", "Coloque o seu dom a serviço: ofereça ajuda em uma área da igreja.", "Ester ouviu que talvez tivesse chegado ao reino justamente para um momento como aquele (Ester 4:14)."],
+  ["1 Pedro 1:15-16|Romanos 12:2|Hebreus 12:14", "Corte hoje uma coisa que esfria a sua vida com Deus.", "Daniel decidiu no coração não se contaminar, mesmo longe de casa (Daniel 1:8)."],
+  ["Isaías 40:31|Salmo 27:14|Hebreus 10:23", "Cada vez que a espera pesar, troque a reclamação por uma oração.", "Abraão esperou com paciência e alcançou a promessa (Hebreus 6:15)."],
+  ["1 Coríntios 1:18|Isaías 53:5|Gálatas 2:20", "Fale de Jesus para uma pessoa esta semana.", "Quando Jesus morreu, o véu do templo se rasgou de alto a baixo (Mateus 27:50-51)."],
+  ["Tiago 4:6|Filipenses 2:3|Provérbios 16:18", "Peça desculpas a alguém hoje, sem se justificar.", "O publicano nem levantava os olhos para o céu, mas voltou para casa justificado (Lucas 18:13-14)."],
+  ["Mateus 6:24|Mateus 6:33|1 Timóteo 6:10", "Olhe os seus gastos do mês e veja o que eles dizem sobre as suas prioridades.", "A viúva deu duas moedinhas, e Jesus disse que ela deu mais do que todos (Marcos 12:42-44)."],
+  ["Salmo 119:105|2 Timóteo 3:16-17|Josué 1:8", "Leia um capítulo da Bíblia por dia nesta semana.", "Tentado no deserto, Jesus respondeu com o que está escrito (Mateus 4:1-4)."],
+];
+TEMAS.forEach((t, i) => { t.refs = APOIO[i][0].split("|"); t.ap = APOIO[i][1]; t.il = APOIO[i][2]; });
+const DUROS = ["Até quando você vai adiar essa decisão?", "Você quer mudar de verdade ou só quer se sentir melhor?", "Se Jesus olhasse a sua semana, o que ele diria?", "O que você tem chamado de fraqueza, mas é escolha?", "Quem está sentado no trono do seu coração: Deus ou você?", "Do que você precisa parar de dar desculpa?", "Você segue Jesus ou só gosta de ouvir sobre ele?", "O que ainda falta para você obedecer?"];
+const CONSOLO = ["Mateus 11:28", "Salmo 34:18", "Isaías 41:10", "Romanos 8:1", "Salmo 147:3", "2 Coríntios 12:9"];
+const PASSOS = ["Escolha uma atitude concreta para viver isso ainda esta semana.", "Conte a alguém o que Deus falou com você hoje e peça que ore por você.", "Anote uma frase desta palavra e leia todos os dias desta semana."];
+const cru = x => String(x || "").replace(/^(?:# |• |[A-ZÀ-Ú][a-zà-úçã ]{3,12}: )/, "").replace(/\*\*/g, "");
+const por = (p, i, t) => { if (i >= p.subs.length) { p.subs.push(t); return; } p.subs.splice(i, 0, t); [p.refs, p.quotes, p.tips].forEach(A => A.forEach(x => { if (x.after >= i) x.after++; })); };
+const tirarSub = (p, i) => { p.subs.splice(i, 1); [p.refs, p.quotes, p.tips].forEach(A => A.forEach(x => { if (x.after > i) x.after--; })); };
+// lugar bom: depois do trecho que mais fala do assunto, sem separar anúncio, lista, versículo ou subponto
+function lugar(p, rx) { const X = [p.dev, ...p.subs]; let b = -1, bn = 0; X.forEach((x, i) => { if (!x || /^# |^Pergunta:|^Interação:/.test(x) || /:\s*$/.test(x) || /^•/.test(x) && /^•/.test(X[i + 1] || "") || /^Pergunta:/.test(X[i + 1] || "")) return; const n = palavras(cru(x)).filter(w => rx.test(w)).length; if (n > bn) { bn = n; b = i; } }); return b < 0 ? X.length - 1 : b; }
+const temasDe = (p, min = 1) => TEMAS.map(t => ({ t, n: palavras(p.title).filter(w => t.rx.test(w)).length * 2.5 + palavras([p.dev, ...p.subs].map(cru).join(" ")).filter(w => t.rx.test(w)).length })).filter(x => x.n >= min).sort((a, b) => b.n - a.n).map(x => x.t);
+function direcionar(out, o, avisos, cel) {
+  const extra = [], nota = (p, tipo, t) => extra.push({ p, tipo, t }), usado = new Set(), eFim = p => /^conclus/i.test(p.title), corpo = () => out.filter(p => p.title !== "Introdução" && !eFim(p) && !p.cel), fim = () => out.find(eFim);
+  const casa = (x, k) => { const W = palavras(cru(x)).map(w => w.slice(0, 6)); return k.length && k.every(a => W.some(w => w.startsWith(a) || a.length > 3 && a.startsWith(w) && w.length > 3)); };
+  // tirar
+  [...o.nTirar].sort((a, b) => b - a).forEach(n => { if (out[n - 1] && out.length > 1) { avisos.push(`Tirei o tópico ${n}: “${out[n - 1].title}”.`); out.splice(n - 1, 1); } else avisos.push(`Não existe tópico ${n} para tirar.`); });
+  o.tirar.forEach(({ c, k }) => { const saiu = []; for (let i = out.length - 1; i >= 0; i--) { const p = out[i]; if (casa(p.title, k) && corpo().includes(p) && corpo().length > 1) { saiu.unshift("tópico “" + p.title + "”"); out.splice(i, 1); continue; } for (let j = p.subs.length - 1; j >= 0; j--) if (casa(p.subs[j], k)) { saiu.unshift("“" + cru(p.subs[j]).split("\n")[0].slice(0, 70) + "”"); tirarSub(p, j); } if (p.dev && casa(p.dev, k)) { saiu.unshift("“" + cru(p.dev).split("\n")[0].slice(0, 70) + "”"); p.dev = ""; } } avisos.push(saiu.length ? "Tirei: " + saiu.join("; ") + "." : `Não achei no material a parte que você pediu para tirar: “${c}”.`); });
+  o.sem.forEach(k => { let n = 0; out.forEach(p => { if (k === "citações") { n += p.quotes.length; p.quotes = []; } else if (k === "lembretes") { n += p.tips.length; p.tips = []; } else if (k === "versículos") { n += p.refs.length; p.refs = []; } else if (k !== "pontes") for (let j = p.subs.length - 1; j >= 0; j--) if (p.subs[j].startsWith(k + ":")) { tirarSub(p, j); n++; } }); if (n) avisos.push(`Tirei o que era ${k.toLowerCase()} (${n}). O seu material continua completo.`); });
+  if (o.menosV) { const q = []; out.forEach(p => { q.push(...p.refs.slice(1).map(r => r.ref)); p.refs = p.refs.slice(0, 1); }); if (q.length) avisos.push("Deixei um versículo por tópico. Saíram: " + q.join("; ") + "."); }
+  if (o.curta) { let n = 0; const f = x => { const L = String(x || "").split("\n"); if (/^(?:• |# |Pergunta:|Frase forte:|Apelo:)/.test(x) || L.length < 2 || !/\*\*/.test(x)) return x; const m = x.match(/^[A-ZÀ-Ú][a-zà-úçã]+: /), k = L.filter(l => /\*\*/.test(l)).map(l => l.replace(/^[A-ZÀ-Ú][a-zà-úçã]+: /, "")); n += L.length - k.length; return (m ? m[0] : "") + k.join("\n").replace(/\*\*/g, ""); }; out.forEach(p => { p.dev = f(p.dev); p.subs = p.subs.map(f); }); if (n) avisos.push(`Encurtei: ficou a frase principal de cada parágrafo e saíram ${n} frases de apoio. O texto completo continua no Material livre.`); else avisos.push("O material já está curto: não achei o que encurtar sem perder ideia."); }
+  // acrescentar
+  const bota = (p, ref, rx) => { const R = B.refs(ref).filter(r => !r.inv), v = R.length === 1 && B.passagem(R[0].b, R[0].vs); if (!v || usado.has(ref)) return false; const N = B.nome(R[0]); if (out.some(q => q.refs.some(r => B.refs(r.ref).some(z => sobrepoe(z, R[0]))))) return false; usado.add(ref); p.refs.push({ ref: N, text: v.text, version: v.version, after: rx ? lugar(p, rx) : p.subs.length, fonte: "biblia" }); p.refs.sort((a, b) => a.after - b.after); nota(p, "versículo", N); return true; };
+  o.foco.forEach(({ c, k }) => { const T = TEMAS.filter(t => k.some(w => String(t.rx).split(/[^a-z]+/).some(z => z.length > 2 && (z.slice(0, 6) === w || w.length > 4 && z.startsWith(w.slice(0, 5))))))[0]; const nn = p => [p.title, p.title, p.dev, ...p.subs].reduce((a, x) => a + palavras(cru(x)).filter(w => T ? T.rx.test(w) : k.includes(w.slice(0, 6))).length, 0), p = [...corpo()].sort((a, b) => nn(b) - nn(a))[0] || out[0]; if (!T) { avisos.push(p && nn(p) ? `“${c}”: isso já aparece no tópico “${p.title}”, mas não tenho material próprio para reforçar esse assunto.` : `“${c}”: não achei esse assunto no material nem tenho apoio para ele.`); return; } let ok = 0; T.refs.forEach(r => { if (!ok && bota(p, r, T.rx)) ok = 1; }); if (!usado.has(T.il)) { usado.add(T.il); por(p, lugar(p, T.rx), "Ilustração: " + T.il); nota(p, "ilustração", T.il); } if (!usado.has(T.ap)) { usado.add(T.ap); p.subs.push("Aplicação: " + T.ap); nota(p, "aplicação", T.ap); } });
+  if (o.versiculos) corpo().forEach(p => { temasDe(p).some(t => t.refs.some(r => bota(p, r, t.rx))); });
+  if (o.acolhe) { let i = 0; [...corpo(), fim()].filter(Boolean).slice(-4).forEach(p => { while (i < CONSOLO.length && !bota(p, CONSOLO[i++], null)); }); out[0].tips.unshift({ text: "Fale com calma e olhe para as pessoas: hoje elas precisam de colo antes de cobrança.", after: 0 }); }
+  if (o.ilustra) corpo().forEach(p => { if (p.subs.some(x => /^Ilustração:/.test(x))) return; const t = temasDe(p, 2.5).slice(0, 2).find(t => !usado.has(t.il)); if (!t) return; usado.add(t.il); por(p, lugar(p, t.rx), "Ilustração: " + t.il); nota(p, "ilustração", t.il); });
+  if (o.aplica) corpo().forEach(p => { const t = temasDe(p, 2.5).slice(0, 2).find(t => !usado.has(t.ap)), a = t ? t.ap : PASSOS.find(x => !usado.has(x)); if (!a) return; usado.add(a); p.subs.push("Aplicação: " + a); nota(p, "aplicação", a); });
+  if (o.confronta && !o.semPerg) corpo().forEach(p => { const q = DUROS.find(x => !usado.has(x)); if (q) { usado.add(q); p.subs.push("Pergunta: " + q); nota(p, "pergunta", q); } });
+  if (o.abre && !o.semPerg && out.length) { const p = out[0], t = temasDe({ title: out.map(x => x.title).join(" "), dev: "", subs: out.flatMap(x => [x.dev, ...x.subs]) })[0], q = t ? t.q[0] : "O que você veio buscar aqui hoje?"; if (p.dev) { p.subs.unshift(p.dev); p.dev = ""; [p.refs, p.quotes, p.tips].forEach(A => A.forEach(x => x.after++)); } por(p, 0, "Pergunta: " + q); nota(p, "pergunta", q); }
+  const c = fim();
+  if (o.recap && c && corpo().length > 1 && !/^Relembrando/.test(c.dev)) { const L = ["Relembrando o que vimos hoje:", ...corpo().map(p => "• " + p.title.replace(/…$/, ""))]; [...L].reverse().forEach(x => { if (!c.subs.length) c.subs.push(x); else por(c, 0, x); }); nota(c, "recapitulação", "Relembrando os tópicos."); }
+  if (o.apelo && c) { bota(c, "Romanos 10:9", null) || bota(c, "João 1:12", null) || bota(c, "Apocalipse 3:20", null); const a = "Se você quer entregar a sua vida a Jesus, ou voltar para ele, a hora é agora."; c.subs.push("Apelo: " + a); nota(c, "apelo", a); }
+  if (o.oracao && c) { c.subs.push("Interação: Termine em oração com toda a igreja."); nota(c, "participação", "Termine em oração com toda a igreja."); }
+  if (o.celula) { const q = cel.length ? cel : ["O que mais falou com você nesta palavra?", ...corpo().slice(0, 2).map(p => `Sobre “${p.title.replace(/…$/, "")}”: o que isso muda na sua semana?`), "Como podemos orar por você?"]; const p = { title: "Perguntas para a célula", dev: "", fmt: 3, subs: q.map(x => "Pergunta: " + x), refs: [], quotes: [], tips: [], transition: "", cel: 1 }; out.push(p); if (!cel.length) q.forEach(x => nota(p, "pergunta", x)); }
+  return extra;
+}
+const lembrar = out => { const T = ["Diga esta frase devagar e espere dois segundos.", "Baixe o tom de voz aqui.", "Olhe para as pessoas, não para a tela.", "Repita esta frase mais uma vez."]; let n = 0; out.forEach(p => { const i = p.subs.findIndex(x => /^(?:Frase forte|Pergunta):/.test(x)); if (i >= 0) p.tips.push({ text: T[n++ % T.length], after: i }); }); return n; };
 const FECHO = ["O que você precisa mudar a partir de hoje?", "O que Deus está falando com você neste momento?", "Qual vai ser a sua resposta a isso?", "O que você vai fazer de diferente esta semana?", "Se nada mudar em você depois de hoje, o que vai continuar igual?", "Com quem você precisa conversar por causa disso?"];
 const GERAL = { im: ["Você crê nisso ou só concorda com isso?", "Você tem vivido essa verdade?", "Você consegue dizer isso olhando para a sua própria vida?"], sempre: ["Isso também acontece com você?", "Você já se viu fazendo isso?", "Você se reconhece aqui?"], v: ["O que esse texto diz para a sua vida hoje?", "O que mais chama a sua atenção nesse texto?"], passos: ["Qual desses passos você precisa dar primeiro?", "Qual deles você tem adiado?"], comeco: ["Por onde você vai começar esta semana?", "Qual dessas atitudes está faltando na sua vida?"], lista: ["Em qual dessas situações você se reconhece?", "Qual delas mais fala com você hoje?"], conf: ["Em qual dessas coisas você tem colocado a sua segurança?"], falas: ["Qual dessas frases você já disse?"], acost: ["Com qual dessas coisas você se acostumou?"], rever: ["Qual dessas verdades você mais precisa levar para casa hoje?"] };
 const PESSOA = /\b(Maria|Marta|Judas|Pedro|Paulo|Davi|Moisés|Abraão|Isaque|Jacó|José|Josué|Gideão|Samuel|Saul|Salomão|Rute|Noemi|Ester|Daniel|Jonas|Elias|Eliseu|Zaqueu|Nicodemos|Lázaro|Bartimeu|Tomé|Israel|Golias|Oseias|Jeremias|Isaías|Neemias)\b/g;
@@ -585,8 +680,8 @@ function organizar(material, guia) {
   }
   title = semAspas(title.replace(/^(?:tema|t[ií]tulo|mensagem|estudo|prega[cç][aã]o|palavra|c[eé]lula|serm[aã]o)\s*[:–—-]\s*/i, "")); 
   if (ti >= 0) { L[ti].feito = 1; const R = B.refs(title).filter(r => !r.inv); if (R.length) { passage = R; title = pontas(title.slice(0, R[0].s).replace(/[(\[]\s*$/, "") + title.slice(R[R.length - 1].e).replace(/^\s*[)\]]/, "")) || title; } }
-  const ficha = tiraFicha(L);
-  L.forEach((o, i) => { if (o.feito || i < L.length * .5 || !/^(?:perguntas?|quest[oõ]es|roteiro)\s+(?:para|d[aeo]|em)\s.*(?:c[eé]lula|grupo|discuss|debate|compartilha|conversa|estudo|\bpgm?\b|lar)/i.test(o.t)) return; o.feito = 1; ficha.fora.push(o.t.replace(/:$/, "").toLowerCase()); for (let j = i + 1; j < L.length && (/\?/.test(L[j].t) || L[j].item || L[j].forte === "num"); j++) L[j].feito = 1; });
+  const ficha = tiraFicha(L), daCelula = [];
+  L.forEach((o, i) => { if (o.feito || i < L.length * .5 || !/^(?:perguntas?|quest[oõ]es|roteiro)\s+(?:para|d[aeo]|em)\s.*(?:c[eé]lula|grupo|discuss|debate|compartilha|conversa|estudo|\bpgm?\b|lar)/i.test(o.t)) return; o.feito = 1; ficha.fora.push(o.t.replace(/:$/, "").toLowerCase()); for (let j = i + 1; j < L.length && (/\?/.test(L[j].t) || L[j].item || L[j].forte === "num"); j++) { L[j].feito = 1; if (/\?/.test(L[j].t)) daCelula.push(L[j].t); } });
   if (ficha.passagem) passage = ficha.passagem;
 
   // que tipo de marcação o pregador usou para os tópicos?
@@ -709,15 +804,17 @@ function organizar(material, guia) {
     out.push({ title: "Conclusão", dev: r.length > 1 ? "Relembrando o que vimos hoje:" : "", fmt: 3, subs: r.length > 1 ? r.map(p => "• " + p.title.replace(/…$/, "")) : [title || r[0] && r[0].title || "Encerramento"], refs: [], quotes: [], tips: [], transition: "" });
     avisos.push("Seu material não tinha conclusão. Montei uma retomando os tópicos: complete com o seu apelo.");
   }
-  out.forEach((p, i) => { const nx = out[i + 1]; if (nx && !p.transition) p.transition = /^conclus/i.test(nx.title) ? "Vamos concluir." : "Agora vamos ver: " + nx.title.replace(/[.…]+$/, ""); });
+  const extra = direcionar(out, ped, avisos, daCelula); if (ped.celula && daCelula.length) ficha.fora = ficha.fora.filter(x => !/^(?:perguntas|quest|roteiro)/.test(x));
+  out.forEach((p, i) => { const nx = out[i + 1]; if (nx && !p.transition) p.transition = /^conclus/i.test(nx.title) ? "Vamos concluir." : nx.cel ? "Agora vamos conversar." : "Agora vamos ver: " + nx.title.replace(/[.…]+$/, ""); });
   if (ped.semPerg) out.forEach(p => p.tips = []);
-  const novas = ped.perg ? atenderPerguntas(out, ped.perg) : [], inter = ped.dina ? interagir(out) : [];
-  if (ped.nao.length) avisos.push("Do seu direcionamento, isto eu ainda não sei fazer: “" + ped.nao.join("”; “") + "”.");
+  if (ped.sem.includes("pontes")) out.forEach(p => p.transition = "Vamos em frente."); const novas = ped.perg ? atenderPerguntas(out.filter(p => !p.cel), ped.perg) : [], inter = ped.dina ? interagir(out.filter(p => !p.cel)) : [], ditas = ped.lembra ? lembrar(out) : 0;
+  if (ped.nao.length) avisos.unshift("Do seu direcionamento, isto eu não consegui fazer: “" + ped.nao.join("”; “") + "”.");
   if (!title) { const m = String(material).slice(0, 1500).match(/\b(?:falar|falando|meditar|refletir|pregar|conversar|tema(?: de hoje)? [eé])\s+(?:(?:com|pra|para)\s+(?:voc[eê]s?|a igreja|os irm[aã]os)\s+)?(?:hoje\s+)?(?:sobre|acerca de|a respeito de)\s+([^.,;:!?\n]{3,60})/i); if (m) { const c = m[1].split(/\s(?:porque|que|pois|e eu|ent[aã]o|mas|onde|quando)\s/)[0].trim().split(/\s+/).slice(0, 8); while (c.length > 1 && new RegExp(`^(?:${LIG})$`).test(fold(c[c.length - 1]))) c.pop(); title = up1(c.join(" ")); } }
+  if (ped.titulo) title = ped.titulo;
   if (caixaAlta(title)) title = desalta(title);
   if (!title) { const fs = viva.flatMap(o => frases(o.t)); const g = { n: 1, df: new Map() }; title = tituloDoTexto(fs, g).t.replace(/…$/, ""); }
   if (ped.n && head && ped.n !== head.h.length) avisos.push(`Seu material já vem dividido em ${head.h.length} tópicos, então mantive a sua divisão.`);
-  return { title, passage: pnome, intro: "", conclusion: "", avisos, novas, inter, points: out, fora: ficha.fora, minutos: ficha.minutos };
+  return { title, passage: pnome, intro: "", conclusion: "", avisos, novas, inter, extra: extra.map(e => ({ n: out.indexOf(e.p) + 1, titulo: e.p.title, tipo: e.tipo, t: e.t })), ditas, points: out, fora: ficha.fora, minutos: ped.min || ficha.minutos };
 }
 
 const API = { organizar };

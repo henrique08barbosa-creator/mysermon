@@ -1,4 +1,4 @@
-const CACHE = "mysermon-v7";
+const CACHE = "mysermon-v8";
 const FILES = ["./", "manifest.webmanifest", "plataforma.js", "biblia.js", "organizador.js", "dados/liv.json.gz", "dados/bpm.json.gz", "dados/nbv.json.gz", "vendor/anthropic.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 const FONT_CSS = "https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;0,9..40,800;1,9..40,400&display=swap";
 
