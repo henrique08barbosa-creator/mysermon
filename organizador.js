@@ -455,6 +455,7 @@ function dividir(S, k) {
 
 /* ---------- pedido do pregador ---------- */
 const NUMS = { um: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8 };
+const RX_DINA = /\b(?:dinamic[ao]s?|dinamismo|interativ[ao]s?|interac(?:ao|oes)|interag\w*|participac(?:ao|oes)|particip(?:e|em|ar|ando|ativa)|envolv\w+|engaj\w+|animad[ao]|(?:menos|nao)\s+(?:\w+\s+){0,3}(?:parad[ao]|monoton[ao]|cansativ[ao]|chat[ao])|prend\w+ (?:mais )?a atencao|(?:mexer?|conversar?|falar?) com (?:o povo|a galera|a igreja|o pessoal|os jovens))\b/;
 const QT = "(\\d{1,2}|uma?|dois|duas|tres|quatro|cinco|seis|sete|oito)";
 function pedido(g) {
   const f = fold(String(g || "")), num = x => NUMS[x] || (x === "uma" ? 1 : +x) || 0;
@@ -467,8 +468,11 @@ function pedido(g) {
     o.perg = { n: q ? Math.min(cada || so.length ? 6 : 40, num(q[1])) : 0, total: !!q && !cada && !so.length, mais: /\b(?:mais|outras)\s+(?:\w+\s+)?perguntas?\b|\bmais\s+\d/.test(cl), so, intro: !/\b(?:menos|exceto|sem ser|fora)\b[^.]*\bintroducao\b/.test(cl), fim: !/\b(?:menos|exceto|sem ser|fora)\b[^.]*\bconclusao\b/.test(cl) };
     if (/\b(?:na|so na|para a) introducao\b/.test(cl) && !cada) o.perg.onde = "intro"; if (/\b(?:na|so na|para a) conclusao\b/.test(cl) && !cada) o.perg.onde = "fim";
   }
+  // "mais dinâmica", "que envolva a galera", "não quero uma palavra parada"…
+  o.dina = RX_DINA.test(f) && !/\b(?:menos|nao (?:quero|precisa|deixe|seja|faca|coloque)|sem)\s+(?:\w+\s+){0,3}(?:dinamic|interac|interativ|participac|engaj)/.test(f);
+  if (o.dina && !o.semPerg) { o.perg = o.perg || { total: false, mais: false, so: [], intro: true, fim: true, n: 0 }; if (!o.perg.n) { o.perg.n = 2; o.perg.mais = false; } }
   // o que o app não sabe fazer é dito, nunca ignorado em silêncio
-  o.nao = String(g || "").split(/[.;\n]+/).map(x => x.trim()).filter(x => nw(x) >= 2 && !/pergunt|intera[cç]|interativ|participa[cç]|lembrete/i.test(x) && !/\b(?:\d{1,2}|um|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito)\s+(?:pontos?|t[oó]picos?|partes?)\b/i.test(x));
+  o.nao = String(g || "").split(/[.;\n]+/).map(x => x.trim()).filter(x => nw(x) >= 2 && !RX_DINA.test(fold(x)) && !/pergunt|intera[cç]|interativ|participa[cç]|lembrete/i.test(x) && !/\b(?:\d{1,2}|um|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito)\s+(?:pontos?|t[oó]picos?|partes?)\b/i.test(x));
   return o;
 }
 
@@ -530,6 +534,27 @@ function perguntar(p, qtd, usadas) {
   // de trás para a frente, para versículos e citações continuarem no lugar deles
   [...escolhidas].sort((a, b) => b.i - a.i).forEach(e => { if (e.fim) { p.subs.push("Pergunta: " + e.q); return; } p.subs.splice(e.i, 0, "Pergunta: " + e.q); [p.refs, p.quotes, p.tips].forEach(A => A.forEach(x => { if (x.after >= e.i) x.after++; })); });
   return escolhidas.sort((a, b) => a.i - b.i).map(e => e.q);
+}
+// Momentos de participação: só com frases, versículos e listas do próprio pregador.
+function interagir(out) {
+  const uso = {}, feitas = [];
+  out.forEach((p, n) => {
+    const X = [p.dev, ...p.subs].map(x => String(x || "").replace(/\*\*/g, "")), fim = /^conclus/i.test(p.title), C = [], livre = i => !/:\s*$/.test(X[i]) && !(/^•/.test(X[i]) && /^•/.test(X[i + 1] || ""));
+    X.forEach((x, i) => {
+      const f = x.replace(/^Frase forte: /, "");
+      if (f !== x && !/[“”"\n?]/.test(f) && nw(f) <= 12 && !/^(?:mesmo assim|ele|ela|eles|isso|por isso|mas)\b/i.test(f)) { C.push({ i, k: "repita", t: `Peça para repetirem com você: “${f}”`, n: 5 }); if (nw(f) <= 10) C.push({ i, k: "lado", t: `Peça para dizerem a quem está do lado: “${f}”`, n: 4.6 }); }
+      if (/^• /.test(x) && livre(i)) { let a = i; while (a > 0 && /^• /.test(X[a - 1])) a--; const l = a ? fold(X[a - 1]) : ""; if (i - a < 1 || /relembr/.test(l)) return; C.push(/^• ["“]/.test(x) ? { i, k: "mao", t: "Peça para levantar a mão quem já disse uma dessas frases.", n: 5.6 } : /comecar|resposta|escolhemos/.test(l) ? { i, k: "escolha", t: "Dê um instante para cada um escolher uma dessas atitudes para esta semana.", n: 4.8 } : /amou|admirar|merec/.test(l) || /pecad|vicio|traic|adulter|mentir|pornog|aborto/.test(fold(X.slice(a, i + 1).join(" "))) ? { i, k: "pausa", t: "Faça uma pausa e deixe cada um pensar em silêncio.", n: 3.5 } : { i, k: "mao", t: "Peça para levantar a mão quem se viu em pelo menos uma dessas situações.", n: 4.9 }); }
+      if (/^Pergunta: /.test(x)) { C.push({ i, k: "pausa", t: "Faça uma pausa e deixe cada um responder em silêncio.", n: 3.4 }); if (/^Pergunta: (?:Com quem você mais se parece|Qual (?:dess|del|passo)|Em que a sua história|O que você teria feito|O que mais chama|Por onde|O que esse texto)/.test(x)) C.push({ i, k: "conversa", t: "Dê 30 segundos para responderem a quem está do lado.", n: 3.3 }); }
+    });
+    p.refs.forEach(v => { const w = nw(v.text); if (w >= 5 && w <= 32 && (!v.after && !X[0] || !/:\s*$/.test(X[v.after]))) C.push({ antes: v.after, i: v.after, k: "leitura", t: `Convide todos a lerem juntos ${v.ref}.`, n: 4.2 }); });
+    if (fim) C.push({ i: X.length - 1, k: "ape", t: "Convide quem quer responder a Deus a ficar de pé para orar.", n: 7 }); C.push({ i: X.length - 1, k: "oracao", t: "Convide todos a falarem com Deus sobre isso por um instante.", n: 1 });
+    C.forEach(c => { if (c.antes == null && (c.k === "mao" || c.k === "escolha")) while (/^Pergunta: /.test(X[c.i + 1] || "")) c.i++; });
+    const max = X.length >= 14 ? 2 : 1, esc = [];
+    while (esc.length < max) { let b = null; C.forEach(c => { if (c.ok || esc.some(e => e.k === c.k || Math.abs(e.i - c.i) < 3)) return; const v = c.n - (uso[c.k] || 0) * 1.1; if (!b || v > b.v) b = { v, c }; }); if (!b || esc.length && b.v < 2.5) break; b.c.ok = 1; uso[b.c.k] = (uso[b.c.k] || 0) + 1; esc.push(b.c); }
+    [...esc].sort((a, b) => b.i - a.i || (b.antes != null) - (a.antes != null)).forEach(e => { const F = e.antes == null && e.i === X.length - 1; if (F) { p.subs.push("Interação: " + e.t); return; } p.subs.splice(e.i, 0, "Interação: " + e.t); [p.refs, p.quotes, p.tips].forEach(A => A.forEach(x => { if (x.after >= e.i) x.after++; })); });
+    if (esc.length) feitas.push({ n: n + 1, titulo: p.title, q: esc.sort((a, b) => a.i - b.i).map(e => e.t) });
+  });
+  return feitas;
 }
 function atenderPerguntas(out, g) {
   const tem = p => p.subs.filter(x => /^Pergunta:/.test(x)).length, usadas = new Set(out.flatMap(p => p.subs.filter(x => /^Pergunta:/.test(x)).map(x => norm(x.slice(9))))), novas = [];
@@ -686,13 +711,13 @@ function organizar(material, guia) {
   }
   out.forEach((p, i) => { const nx = out[i + 1]; if (nx && !p.transition) p.transition = /^conclus/i.test(nx.title) ? "Vamos concluir." : "Agora vamos ver: " + nx.title.replace(/[.…]+$/, ""); });
   if (ped.semPerg) out.forEach(p => p.tips = []);
-  const novas = ped.perg ? atenderPerguntas(out, ped.perg) : [];
+  const novas = ped.perg ? atenderPerguntas(out, ped.perg) : [], inter = ped.dina ? interagir(out) : [];
   if (ped.nao.length) avisos.push("Do seu direcionamento, isto eu ainda não sei fazer: “" + ped.nao.join("”; “") + "”.");
   if (!title) { const m = String(material).slice(0, 1500).match(/\b(?:falar|falando|meditar|refletir|pregar|conversar|tema(?: de hoje)? [eé])\s+(?:(?:com|pra|para)\s+(?:voc[eê]s?|a igreja|os irm[aã]os)\s+)?(?:hoje\s+)?(?:sobre|acerca de|a respeito de)\s+([^.,;:!?\n]{3,60})/i); if (m) { const c = m[1].split(/\s(?:porque|que|pois|e eu|ent[aã]o|mas|onde|quando)\s/)[0].trim().split(/\s+/).slice(0, 8); while (c.length > 1 && new RegExp(`^(?:${LIG})$`).test(fold(c[c.length - 1]))) c.pop(); title = up1(c.join(" ")); } }
   if (caixaAlta(title)) title = desalta(title);
   if (!title) { const fs = viva.flatMap(o => frases(o.t)); const g = { n: 1, df: new Map() }; title = tituloDoTexto(fs, g).t.replace(/…$/, ""); }
   if (ped.n && head && ped.n !== head.h.length) avisos.push(`Seu material já vem dividido em ${head.h.length} tópicos, então mantive a sua divisão.`);
-  return { title, passage: pnome, intro: "", conclusion: "", avisos, novas, points: out, fora: ficha.fora, minutos: ficha.minutos };
+  return { title, passage: pnome, intro: "", conclusion: "", avisos, novas, inter, points: out, fora: ficha.fora, minutos: ficha.minutos };
 }
 
 const API = { organizar };
